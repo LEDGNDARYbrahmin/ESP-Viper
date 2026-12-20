@@ -122,4 +122,4 @@ npm run dev
 
 ## License
 
-For educational and authorized security research use only. See repository settings for license details.
+Licensed under the [GNU General Public License v3.0 (GPLv3)](LICENSE). Intended strictly for educational and authorized security research use only.
