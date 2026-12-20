@@ -1,0 +1,25 @@
+{
+  "name": "hacktool-website",
+  "version": "1.0.0",
+  "description": "Official website for HackTool ESP32-S3 WiFi Security Research Framework",
+  "main": "index.js",
+  "scripts": {
+    "start": "npx serve",
+    "dev": "npx serve -l 3000",
+    "preview": "npx serve"
+  },
+  "keywords": [
+    "esp32",
+    "wifi",
+    "security",
+    "pentesting",
+    "framework",
+    "iot"
+  ],
+  "author": "HackTool Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hacktool/esp32-firmware"
+  }
+}

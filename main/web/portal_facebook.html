@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook Login</title>
+    <style>
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding-top: 10vh;
+        }
+
+        .logo {
+            color: #1877f2;
+            font-size: 60px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .box {
+            background: #fff;
+            width: 100%;
+            max-width: 396px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+        }
+
+        p {
+            text-align: center;
+            color: #1c1e21;
+            font-size: 18px;
+            margin-bottom: 20px;
+            line-height: 24px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #dddfe2;
+            border-radius: 6px;
+            font-size: 17px;
+            margin-bottom: 12px;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border: 1px solid #1877f2;
+            outline: none;
+            box-shadow: 0 0 0 2px #e7f3ff;
+        }
+
+        button {
+            background: #1877f2;
+            color: #fff;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            border-radius: 6px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #166fe5;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 15px;
+            border-bottom: 1px solid #dadde1;
+            padding-bottom: 20px;
+        }
+
+        .links a {
+            color: #1877f2;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        .create-btn {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .create-btn a {
+            background: #42b72a;
+            color: #fff;
+            padding: 14px 16px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 17px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .create-btn a:hover {
+            background: #36a420;
+        }
+
+        .error {
+            color: #f02849;
+            font-size: 13px;
+            margin: -5px 0 10px 0;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="logo">facebook</div>
+    <div class="box">
+        <p>Log in to your Facebook account to connect to Free WiFi.</p>
+        <div class="error" id="error-msg"></div>
+        <form id="login-form">
+            <input type="text" id="username" placeholder="Email address or phone number" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button type="submit" id="submit-btn">Log In</button>
+        </form>
+        <div class="links">
+            <a href="#">Forgotten password?</a>
+        </div>
+        <div class="create-btn">
+            <a href="#">Create New Account</a>
+        </div>
+    </div>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            const err = document.getElementById('error-msg');
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            btn.disabled = true;
+            btn.textContent = 'Logging In...';
+
+            try {
+                const res = await fetch('/api/portal/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+
+                if (res.ok) {
+                    document.body.innerHTML = '<div style="text-align:center; margin-top:50px;"><h2>Success</h2><p>You have been authorized.</p></div>';
+                } else {
+                    throw new Error('Failed');
+                }
+            } catch (error) {
+                err.style.display = 'block';
+                err.textContent = 'The password you’ve entered is incorrect.';
+                btn.disabled = false;
+                btn.textContent = 'Log In';
+                document.getElementById('password').value = '';
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HackTool ESP32-S3 | WiFi Security Research Framework</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <span>HackTool</span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#hardware" class="nav-link">Hardware</a>
+                <a href="#docs" class="nav-link">Documentation</a>
+                <a href="#download" class="nav-link">Download</a>
+                <a href="#community" class="nav-link">Community</a>
+            </div>
+            <div class="nav-actions">
+                <a href="#download" class="btn btn-primary">Flash Now</a>
+                <button class="mobile-toggle" id="mobileToggle">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Carousel -->
+    <section class="hero-carousel" id="heroCarousel">
+        <div class="carousel-slides">
+            <!-- Slide 1 -->
+            <div class="carousel-slide active" data-slide="0">
+                <div class="slide-content">
+                    <div class="hero-badge">
+                        <span class="badge-dot"></span>
+                        <span>v1.0.0 Released</span>
+                    </div>
+                    <h1>Powerful WiFi Security<br>Research Framework</h1>
+                    <p>A complete toolkit for security researchers, penetration testers, and cybersecurity students. Built on ESP32-S3.</p>
+                    <div class="hero-buttons">
+                        <a href="#download" class="btn btn-primary btn-lg">
+                            <i class="fa-solid fa-download"></i>
+                            Download Firmware
+                        </a>
+                        <a href="#features" class="btn btn-outline btn-lg">
+                            <i class="fa-solid fa-compass"></i>
+                            Explore Features
+                        </a>
+                    </div>
+                </div>
+                <div class="slide-visual">
+                    <div class="device-mockup">
+                        <div class="device-screen">
+                            <div class="screen-content">
+                                <div class="dashboard-preview">
+                                    <div class="dash-header">
+                                        <span class="dash-title">HackTool Dashboard</span>
+                                    </div>
+                                    <div class="dash-stats">
+                                        <div class="stat-box">
+                                            <i class="fa-solid fa-wifi"></i>
+                                            <span>12 Networks</span>
+                                        </div>
+                                        <div class="stat-box">
+                                            <i class="fa-solid fa-bluetooth"></i>
+                                            <span>5 Devices</span>
+                                        </div>
+                                        <div class="stat-box active">
+                                            <i class="fa-solid fa-shield-halved"></i>
+                                            <span>IDS Active</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="carousel-slide" data-slide="1">
+                <div class="slide-content">
+                    <div class="hero-badge warning">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>For Educational Purposes</span>
+                    </div>
+                    <h1>Learn Network Security<br>With Real Hardware</h1>
+                    <p>Practice WiFi security techniques in a controlled environment. Understand how attacks work to better defend against them.</p>
+                    <div class="hero-buttons">
+                        <a href="#docs" class="btn btn-primary btn-lg">
+                            <i class="fa-solid fa-book"></i>
+                            Read Documentation
+                        </a>
+                        <a href="#hardware" class="btn btn-outline btn-lg">
+                            <i class="fa-solid fa-microchip"></i>
+                            View Hardware
+                        </a>
+                    </div>
+                </div>
+                <div class="slide-visual">
+                    <div class="feature-grid-visual">
+                        <div class="feature-card-mini">
+                            <i class="fa-solid fa-wifi"></i>
+                            <span>WiFi Scanner</span>
+                        </div>
+                        <div class="feature-card-mini">
+                            <i class="fa-solid fa-bluetooth"></i>
+                            <span>BLE Scanner</span>
+                        </div>
+                        <div class="feature-card-mini">
+                            <i class="fa-solid fa-network-wired"></i>
+                            <span>Packet Monitor</span>
+                        </div>
+                        <div class="feature-card-mini">
+                            <i class="fa-solid fa-ghost"></i>
+                            <span>Evil Portal</span>
+                        </div>
+                        <div class="feature-card-mini">
+                            <i class="fa-solid fa-fish"></i>
+                            <span>DNS Spoof</span>
+                        </div>
+                        <div class="feature-card-mini">
+                            <i class="fa-solid fa-ban"></i>
+                            <span>Deauth</span>
+                        </div>
+                        <div class="feature-card-mini">
+                            <i class="fa-solid fa-broadcast-tower"></i>
+                            <span>Beacon Spam</span>
+                        </div>
+                        <div class="feature-card-mini">
+                            <i class="fa-solid fa-user-secret"></i>
+                            <span>Karma Attack</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3 -->
+            <div class="carousel-slide" data-slide="2">
+                <div class="slide-content">
+                    <div class="hero-badge success">
+                        <i class="fa-solid fa-code-branch"></i>
+                        <span>Open Source</span>
+                    </div>
+                    <h1>Built by Community,<br>For the Community</h1>
+                    <p>Fully open-source firmware with extensive documentation. Customize, extend, and contribute to make it better.</p>
+                    <div class="hero-buttons">
+                        <a href="https://github.com" target="_blank" class="btn btn-primary btn-lg">
+                            <i class="fa-brands fa-github"></i>
+                            View on GitHub
+                        </a>
+                        <a href="#community" class="btn btn-outline btn-lg">
+                            <i class="fa-solid fa-users"></i>
+                            Join Community
+                        </a>
+                    </div>
+                </div>
+                <div class="slide-visual">
+                    <div class="stats-visual">
+                        <div class="stat-circle">
+                            <span class="stat-number">50+</span>
+                            <span class="stat-label">GitHub Stars</span>
+                        </div>
+                        <div class="stat-circle">
+                            <span class="stat-number">10+</span>
+                            <span class="stat-label">Contributors</span>
+                        </div>
+                        <div class="stat-circle">
+                            <span class="stat-number">1000+</span>
+                            <span class="stat-label">Downloads</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carousel Controls -->
+        <div class="carousel-controls">
+            <button class="carousel-btn prev" id="prevSlide">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div class="carousel-dots">
+                <button class="dot active" data-slide="0"></button>
+                <button class="dot" data-slide="1"></button>
+                <button class="dot" data-slide="2"></button>
+            </div>
+            <button class="carousel-btn next" id="nextSlide">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Features</span>
+                <h2>Everything You Need for<br>WiFi Security Research</h2>
+                <p>Comprehensive tools for network analysis, monitoring, and security testing</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-wifi"></i>
+                    </div>
+                    <h3>WiFi Scanner</h3>
+                    <p>Discover and analyze nearby wireless networks with detailed information about channels, signal strength, and security protocols.</p>
+                    <ul class="feature-list">
+                        <li><i class="fa-solid fa-check"></i> Channel monitoring</li>
+                        <li><i class="fa-solid fa-check"></i> Signal strength analysis</li>
+                        <li><i class="fa-solid fa-check"></i> Security detection</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-bluetooth"></i>
+                    </div>
+                    <h3>BLE Scanner</h3>
+                    <p>Discover Bluetooth Low Energy devices, identify manufacturers, and monitor device activity in your vicinity.</p>
+                    <ul class="feature-list">
+                        <li><i class="fa-solid fa-check"></i> Device discovery</li>
+                        <li><i class="fa-solid fa-check"></i> Manufacturer identification</li>
+                        <li><i class="fa-solid fa-check"></i> RSSI tracking</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-network-wired"></i>
+                    </div>
+                    <h3>Packet Monitor</h3>
+                    <p>Capture and analyze wireless traffic in promiscuous mode with detailed frame type breakdown.</p>
+                    <ul class="feature-list">
+                        <li><i class="fa-solid fa-check"></i> Real-time capture</li>
+                        <li><i class="fa-solid fa-check"></i> PCAP export</li>
+                        <li><i class="fa-solid fa-check"></i> Frame analysis</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <h3>Probe Monitor</h3>
+                    <p>Capture probe requests to discover what networks devices have previously connected to.</p>
+                    <ul class="feature-list">
+                        <li><i class="fa-solid fa-check"></i> SSID tracking</li>
+                        <li><i class="fa-solid fa-check"></i> Device fingerprinting</li>
+                        <li><i class="fa-solid fa-check"></i> History analysis</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-ghost"></i>
+                    </div>
+                    <h3>Evil Portal</h3>
+                    <p>Create captive portal pages for security awareness training and phishing detection demonstrations.</p>
+                    <ul class="feature-list">
+                        <li><i class="fa-solid fa-check"></i> Multiple templates</li>
+                        <li><i class="fa-solid fa-check"></i> Credential capture</li>
+                        <li><i class="fa-solid fa-check"></i> Captive detection</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-fish"></i>
+                    </div>
+                    <h3>DNS Spoofing</h3>
+                    <p>Intercept and redirect DNS queries for captive portal demonstrations and network testing.</p>
+                    <ul class="feature-list">
+                        <li><i class="fa-solid fa-check"></i> Rule-based redirect</li>
+                        <li><i class="fa-solid fa-check"></i> Query logging</li>
+                        <li><i class="fa-solid fa-check"></i> Wildcard support</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-broadcast-tower"></i>
+                    </div>
+                    <h3>Beacon Spam</h3>
+                    <p>Broadcast custom SSIDs for educational demonstrations about wireless security.</p>
+                    <ul class="feature-list">
+                        <li><i class="fa-solid fa-check"></i> Custom SSIDs</li>
+                        <li><i class="fa-solid fa-check"></i> Rickroll mode</li>
+                        <li><i class="fa-solid fa-check"></i> Random MACs</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fa-solid fa-shield-cat"></i>
+                    </div>
+                    <h3>Auto-Pwn Chain</h3>
+                    <p>Automated attack chain combining multiple techniques for comprehensive security assessments.</p>
+                    <ul class="feature-list">
+                        <li><i class="fa-solid fa-check"></i> Deauth attack</li>
+                        <li><i class="fa-solid fa-check"></i> Karma cloning</li>
+                        <li><i class="fa-solid fa-check"></i> Portal redirect</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hardware Section -->
+    <section class="hardware" id="hardware">
+        <div class="container">
+            <div class="hardware-grid">
+                <div class="hardware-info">
+                    <span class="section-tag">Hardware</span>
+                    <h2>Built for ESP32-S3</h2>
+                    <p class="hardware-intro">Optimized for the powerful ESP32-S3 microcontroller with native USB support and dual-core processing.</p>
+                    
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                            <div class="spec-icon">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <div class="spec-details">
+                                <h4>Processor</h4>
+                                <p>ESP32-S3 Dual Core<br>240MHz Xtensa® LX7</p>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon">
+                                <i class="fa-solid fa-wifi"></i>
+                            </div>
+                            <div class="spec-details">
+                                <h4>Wireless</h4>
+                                <p>WiFi 802.11 b/g/n<br>Bluetooth 5.0 BLE</p>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon">
+                                <i class="fa-solid fa-memory"></i>
+                            </div>
+                            <div class="spec-details">
+                                <h4>Memory</h4>
+                                <p>8MB Flash<br>8MB PSRAM</p>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon">
+                                <i class="fa-solid fa-usb"></i>
+                            </div>
+                            <div class="spec-details">
+                                <h4>Connectivity</h4>
+                                <p>Native USB<br>No CP2102 needed</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="board-requirements">
+                        <h4>Supported Boards</h4>
+                        <div class="board-list">
+                            <span class="board-tag">ESP32-S3 N16R8</span>
+                            <span class="board-tag">ESP32-S3 N16R2</span>
+                            <span class="board-tag">ESP32-S3 N8R2</span>
+                            <span class="board-tag">DevKit C1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hardware-visual">
+                    <div class="board-showcase">
+                        <div class="board-3d">
+                            <div class="board-front">
+                                <div class="board-label">ESP32-S3</div>
+                                <div class="board-features">
+                                    <div class="bf"><i class="fa-solid fa-wifi"></i></div>
+                                    <div class="bf"><i class="fa-solid fa-bluetooth"></i></div>
+                                    <div class="bf"><i class="fa-solid fa-usb"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="board-glow"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section class="download" id="download">
+        <div class="container">
+            <div class="download-card">
+                <div class="download-content">
+                    <span class="section-tag light">Download</span>
+                    <h2>Ready to Get Started?</h2>
+                    <p>Download the latest firmware and flash it to your ESP32-S3 board. It's free and open source.</p>
+                    
+                    <div class="download-options">
+                        <div class="download-option">
+                            <div class="option-icon">
+                                <i class="fa-solid fa-microchip"></i>
+                            </div>
+                            <div class="option-info">
+                                <h4>Latest Firmware</h4>
+                                <span class="version">v1.0.0 • April 2026</span>
+                            </div>
+                            <a href="#" class="btn btn-primary">
+                                <i class="fa-solid fa-download"></i>
+                                Download .bin
+                            </a>
+                        </div>
+                        
+                        <div class="download-option">
+                            <div class="option-icon">
+                                <i class="fa-brands fa-github"></i>
+                            </div>
+                            <div class="option-info">
+                                <h4>Source Code</h4>
+                                <span class="version">MIT License</span>
+                            </div>
+                            <a href="#" class="btn btn-outline">
+                                <i class="fa-brands fa-github"></i>
+                                View Repository
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="flash-guide">
+                        <h4><i class="fa-solid fa-lightbulb"></i> Quick Flash Guide</h4>
+                        <ol>
+                            <li>Connect ESP32-S3 to your computer via USB</li>
+                            <li>Hold BOOT button while pressing RST to enter bootloader</li>
+                            <li>Use ESP32 flasher tool to upload the firmware</li>
+                            <li>Connect to "HackTool-XXXX" WiFi network</li>
+                            <li>Open 192.168.4.1 in your browser</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Documentation Section -->
+    <section class="docs" id="docs">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Documentation</span>
+                <h2>Learn How to Use<br>Each Tool</h2>
+                <p>Comprehensive guides and tutorials to help you get the most out of HackTool</p>
+            </div>
+
+            <div class="docs-grid">
+                <a href="#" class="doc-card">
+                    <div class="doc-icon">
+                        <i class="fa-solid fa-book"></i>
+                    </div>
+                    <div class="doc-content">
+                        <h3>Getting Started</h3>
+                        <p>Initial setup, flashing instructions, and first steps.</p>
+                    </div>
+                    <div class="doc-arrow">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <a href="#" class="doc-card">
+                    <div class="doc-icon">
+                        <i class="fa-solid fa-wifi"></i>
+                    </div>
+                    <div class="doc-content">
+                        <h3>WiFi Tools Guide</h3>
+                        <p>Scanner, deauth, jammer, beacon spam, and more.</p>
+                    </div>
+                    <div class="doc-arrow">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <a href="#" class="doc-card">
+                    <div class="doc-icon">
+                        <i class="fa-solid fa-bluetooth"></i>
+                    </div>
+                    <div class="doc-content">
+                        <h3>Bluetooth Tools</h3>
+                        <p>BLE scanning, device identification, and monitoring.</p>
+                    </div>
+                    <div class="doc-arrow">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <a href="#" class="doc-card">
+                    <div class="doc-icon">
+                        <i class="fa-solid fa-fish"></i>
+                    </div>
+                    <div class="doc-content">
+                        <h3>Network Attacks</h3>
+                        <p>Evil portal, DNS spoofing, karma attack, and auto-pwn.</p>
+                    </div>
+                    <div class="doc-arrow">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <a href="#" class="doc-card">
+                    <div class="doc-icon">
+                        <i class="fa-solid fa-gear"></i>
+                    </div>
+                    <div class="doc-content">
+                        <h3>Configuration</h3>
+                        <p>WiFi settings, AP configuration, and advanced options.</p>
+                    </div>
+                    <div class="doc-arrow">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </a>
+
+                <a href="#" class="doc-card">
+                    <div class="doc-icon">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="doc-content">
+                        <h3>Troubleshooting</h3>
+                        <p>Common issues and how to resolve them.</p>
+                    </div>
+                    <div class="doc-arrow">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community Section -->
+    <section class="community" id="community">
+        <div class="container">
+            <div class="community-header">
+                <h2>Join Our Community</h2>
+                <p>Connect with other security researchers, share knowledge, and get help</p>
+            </div>
+
+            <div class="community-grid">
+                <a href="#" class="community-card discord">
+                    <div class="comm-icon">
+                        <i class="fa-brands fa-discord"></i>
+                    </div>
+                    <h3>Discord</h3>
+                    <p>Chat with other users, get help, and share your projects</p>
+                    <span class="comm-stat">500+ Members</span>
+                </a>
+
+                <a href="#" class="community-card github">
+                    <div class="comm-icon">
+                        <i class="fa-brands fa-github"></i>
+                    </div>
+                    <h3>GitHub</h3>
+                    <p>Report issues, contribute code, and request features</p>
+                    <span class="comm-stat">50+ Stars</span>
+                </a>
+
+                <a href="#" class="community-card docs">
+                    <div class="comm-icon">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <h3>Wiki</h3>
+                    <p>Community-written guides, tutorials, and best practices</p>
+                    <span class="comm-stat">20+ Articles</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo">
+                        <div class="logo-icon">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <span>HackTool</span>
+                    </a>
+                    <p>WiFi Security Research Framework for ESP32-S3</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fa-brands fa-github"></i></a>
+                        <a href="#"><i class="fa-brands fa-discord"></i></a>
+                        <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Resources</h4>
+                    <a href="#docs">Documentation</a>
+                    <a href="#download">Download</a>
+                    <a href="#hardware">Hardware</a>
+                    <a href="#features">Features</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Community</h4>
+                    <a href="#">Discord</a>
+                    <a href="#">GitHub</a>
+                    <a href="#">Wiki</a>
+                    <a href="#">Contribute</a>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Cookie Policy</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="disclaimer">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <strong>EDUCATIONAL USE ONLY:</strong> This tool is intended for security research and learning on networks and devices you own or have explicit permission to test. Unauthorized access to computer systems is illegal.
+                </div>
+                <p>&copy; 2026 HackTool. Open source under MIT License.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

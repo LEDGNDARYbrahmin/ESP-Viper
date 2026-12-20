@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Viper - ESP32-S3 wireless security dashboard">
+    <title>Viper · ESP32-S3</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <!-- Scanline overlay effect -->
+    <div class="scanlines"></div>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">
+                <svg viewBox="0 0 40 40" width="32" height="32" fill="none">
+                    <rect x="2.5" y="2.5" width="35" height="35" rx="10" stroke="#35d07f" stroke-width="2" />
+                    <path d="M13 12 q8 1.5 8 8 q0 6.5 7 8" stroke="#35d07f" stroke-width="2.6"
+                        stroke-linecap="round" />
+                    <circle cx="13" cy="12" r="2.3" fill="#35d07f" stroke="none" />
+                </svg>
+            </div>
+            <div class="logo-text">
+                <span class="logo-title">VIPER</span>
+                <span class="logo-sub">ESP32-S3</span>
+            </div>
+        </div>
+
+        <div class="nav-links">
+            <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+                <span class="nav-icon">[~]</span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-page="wifi-scan" id="nav-wifi-scan">
+                <span class="nav-icon">[W]</span>
+                <span class="nav-label">WiFi Scanner</span>
+            </a>
+            <a href="#" class="nav-item" data-page="ble-scan" id="nav-ble-scan">
+                <span class="nav-icon">[B]</span>
+                <span class="nav-label">BLE Scanner</span>
+            </a>
+            <a href="#page-blespam" class="nav-item" data-page="blespam" id="nav-blespam">
+                <div class="nav-icon">&#128246;</div>
+                <span class="nav-label">Bluetooth Spam</span>
+            </a>
+            <a href="#" class="nav-item" data-page="packets" id="nav-packets">
+                <span class="nav-icon">[P]</span>
+                <span class="nav-label">Packet Monitor</span>
+            </a>
+            <a href="#" class="nav-item" data-page="probes" id="nav-probes">
+                <span class="nav-icon">[?]</span>
+                <span class="nav-label">Probe Monitor</span>
+            </a>
+            <a href="#page-deauth" class="nav-item" data-page="deauth" id="nav-deauth">
+                <div class="nav-icon">&#9889;</div>
+                <span class="nav-label">WiFi Deauther</span>
+            </a>
+            <a href="#page-beacon" class="nav-item" data-page="beacon" id="nav-beacon">
+                <div class="nav-icon">&#9760;</div>
+                <span class="nav-label">Beacon Spam</span>
+            </a>
+            <a href="#page-pmkid" class="nav-item" data-page="pmkid" id="nav-pmkid">
+                <div class="nav-icon">&#128273;</div>
+                <span class="nav-label">PMKID Capture</span>
+            </a>
+            <a href="#page-badusb" class="nav-item" data-page="badusb" id="nav-badusb">
+                <div class="nav-icon">&#128430;</div>
+                <span class="nav-label">BadUSB (HID)</span>
+            </a>
+            <a href="#page-karma" class="nav-item" data-page="karma" id="nav-karma">
+                <div class="nav-icon">&#127744;</div>
+                <span class="nav-label">WiFi Karma</span>
+            </a>
+            <a href="#page-jammer" class="nav-item" data-page="jammer" id="nav-jammer">
+                <div class="nav-icon">&#128683;</div>
+                <span class="nav-label">WiFi Jammer</span>
+            </a>
+            <a href="#page-rogueap" class="nav-item" data-page="rogueap" id="nav-rogueap">
+                <div class="nav-icon">&#128373;</div>
+                <span class="nav-label">Rogue AP Scan</span>
+            </a>
+            <a href="#page-wps" class="nav-item" data-page="wps" id="nav-wps">
+                <div class="nav-icon">&#128274;</div>
+                <span class="nav-label">WPS Attack</span>
+            </a>
+            <a href="#page-dns" class="nav-item" data-page="dns" id="nav-dns">
+                <div class="nav-icon">&#127760;</div>
+                <span class="nav-label">DNS Spoofing</span>
+            </a>
+            <a href="#" class="nav-item" data-page="clients" id="nav-clients">
+                <span class="nav-icon">[C]</span>
+                <span class="nav-label">Connected Clients</span>
+            </a>
+            <a href="#" class="nav-item" data-page="settings" id="nav-settings">
+                <span class="nav-icon">[*]</span>
+                <span class="nav-label">Settings</span>
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span class="status-text">SYSTEM ONLINE</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile nav toggle -->
+    <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle navigation">
+        :::
+    </button>
+
+    <!-- Main Content -->
+    <main class="content">
+
+        <!-- Global IDS Alert Banner (Hidden by default) -->
+        <div id="ids-alert-banner" class="disclaimer danger"
+            style="display: none; animation: pulse 2s infinite; border: 1px solid var(--danger);">
+            <strong>[!] INTRUSION DETECTED:</strong> <span id="ids-alert-text">No attacks detected.</span>
+        </div>
+
+        <!-- ═══ DASHBOARD ═══ -->
+        <section class="page active" id="page-dashboard">
+            <div class="page-header">
+                <h1>SYSTEM <span class="accent">DASHBOARD</span></h1>
+                <p class="subtitle">Real-time system monitoring & status overview</p>
+            </div>
+
+            <div class="disclaimer">
+                [!] FOR EDUCATIONAL PURPOSES ONLY. Only use on networks and devices you own or have explicit permission
+                to test.
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon cyan">&gt;_</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="dash-chip">--</span>
+                        <span class="stat-label">Chip</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon magenta">UP</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="dash-uptime">--</span>
+                        <span class="stat-label">Uptime</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon cyan">MB</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="dash-heap">--</span>
+                        <span class="stat-label">Free Heap</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon magenta">::</div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="dash-clients">--</span>
+                        <span class="stat-label">Connected</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cards-row">
+                <div class="card">
+                    <h3>Memory Usage</h3>
+                    <div class="progress-bar-container">
+                        <div class="progress-label">
+                            <span>Heap</span>
+                            <span id="heap-pct">--%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill cyan" id="heap-bar" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-label">
+                            <span>PSRAM</span>
+                            <span id="psram-pct">--%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill magenta" id="psram-bar" style="width:0%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Active Modules</h3>
+                    <div class="module-status">
+                        <div class="module-row">
+                            <span>Packet Monitor</span>
+                            <span class="badge" id="dash-pkt-status">OFF</span>
+                        </div>
+                        <div class="module-row">
+                            <span>Probe Monitor</span>
+                            <span class="badge" id="dash-probe-status">OFF</span>
+                        </div>
+                        <div class="module-row">
+                            <span>Deauther</span>
+                            <span class="badge" id="dash-deauth-status">OFF</span>
+                        </div>
+                        <div class="module-row">
+                            <span>Beacon Spam</span>
+                            <span class="badge" id="dash-beacon-status">OFF</span>
+                        </div>
+                        <div class="module-row">
+                            <span>WiFi Jammer</span>
+                            <span class="badge" id="dash-jammer-status">OFF</span>
+                        </div>
+                        <div class="module-row">
+                            <span>Rogue AP Scan</span>
+                            <span class="badge" id="dash-rogueap-status">OFF</span>
+                        </div>
+                        <div class="module-row">
+                            <span>WPS Attack</span>
+                            <span class="badge" id="dash-wps-status">OFF</span>
+                        </div>
+                        <div class="module-row" style="margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid rgba(255,255,255,0.1);">
+                            <span>Auto-Pwn Chain</span>
+                            <span class="badge" style="background:#dc3545; color:#fff;"
+                                id="dash-autopwn-status">IDLE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
+                <h3>Captured Credentials (Evil Portal)</h3>
+                <div class="table-container" style="max-height: 250px; overflow-y: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Username</th>
+                                <th>Password</th>
+                            </tr>
+                        </thead>
+                        <tbody id="creds-tbody">
+                            <tr>
+                                <td colspan="3" class="empty-state">No credentials captured yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ WIFI SCANNER ═══ -->
+        <section class="page" id="page-wifi-scan">
+            <div class="page-header">
+                <h1>WIFI <span class="accent">SCANNER</span></h1>
+                <p class="subtitle">Discover and analyze nearby wireless networks</p>
+            </div>
+            <div class="toolbar">
+                <button class="btn btn-primary" id="btn-wifi-scan" onclick="startWifiScan()">
+                    <span class="btn-icon">&gt;</span> SCAN NETWORKS
+                </button>
+                <div style="display:inline-block; margin-left:1rem;">
+                    <button class="btn btn-danger" id="btn-stop-autopwn" onclick="stopAutoPwn()" style="display:none;">
+                        ■ STOP AUTO-PWN
+                    </button>
+                    <span class="result-count" id="autopwn-status-text"
+                        style="color:var(--danger); display:none; margin-left:1rem; font-weight:bold;">ATTACKING...</span>
+                </div>
+                <span class="result-count" id="wifi-count" style="margin-left:auto;">0 networks found</span>
+            </div>
+            <div class="table-container">
+                <table class="data-table" id="wifi-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>SSID</th>
+                            <th>BSSID</th>
+                            <th>CH</th>
+                            <th>RSSI</th>
+                            <th>Signal</th>
+                            <th>Auth</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="wifi-tbody">
+                        <tr>
+                            <td colspan="8" class="empty-state">Click SCAN to discover networks</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ═══ BLE SCANNER ═══ -->
+        <section class="page" id="page-ble-scan">
+            <div class="page-header">
+                <h1>BLE <span class="accent">SCANNER</span></h1>
+                <p class="subtitle">Discover Bluetooth Low Energy devices in range</p>
+            </div>
+            <div class="toolbar">
+                <button class="btn btn-primary" id="btn-ble-scan" onclick="startBleScan()">
+                    <span class="btn-icon">&gt;</span> SCAN DEVICES
+                </button>
+                <span class="result-count" id="ble-count">0 devices found</span>
+            </div>
+            <div class="table-container">
+                <table class="data-table" id="ble-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Device Name</th>
+                            <th>MAC Address</th>
+                            <th>RSSI</th>
+                            <th>Signal</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ble-tbody">
+                        <tr>
+                            <td colspan="6" class="empty-state">Click SCAN to discover BLE devices (~5 sec)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ═══ PACKET MONITOR ═══ -->
+        <section class="page" id="page-packets">
+            <div class="page-header">
+                <h1>PACKET <span class="accent">MONITOR</span></h1>
+                <p class="subtitle">Real-time promiscuous mode wireless packet capture</p>
+            </div>
+            <div class="card">
+                <h3>Monitor Controls</h3>
+                <div class="form-group checkbox-group" style="margin-bottom: 1rem;">
+                    <input type="checkbox" id="pkt-save-pcap">
+                    <label for="pkt-save-pcap">Save to PCAP file (Max 512KB)</label>
+                </div>
+                <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                    <button class="btn btn-primary" id="btn-pkt-toggle" onclick="togglePacketMonitor()">START
+                        MONITOR</button>
+                    <a href="/api/packets/download" class="btn btn-secondary" id="btn-pkt-download"
+                        target="_blank">DOWNLOAD PCAP</a>
+                    <button class="btn btn-secondary" onclick="resetPackets()">RESET</button>
+                </div>
+            </div>
+
+            <div class="stats-grid four-col">
+                <div class="stat-card mini">
+                    <span class="stat-value mono" id="pkt-total">0</span>
+                    <span class="stat-label">Total Packets</span>
+                </div>
+                <div class="stat-card mini">
+                    <span class="stat-value mono" id="pkt-mgmt">0</span>
+                    <span class="stat-label">Management</span>
+                </div>
+                <div class="stat-card mini">
+                    <span class="stat-value mono" id="pkt-data">0</span>
+                    <span class="stat-label">Data</span>
+                </div>
+                <div class="stat-card mini">
+                    <span class="stat-value mono" id="pkt-ctrl">0</span>
+                    <span class="stat-label">Control</span>
+                </div>
+            </div>
+
+            <div class="cards-row">
+                <div class="card">
+                    <h3>Management Frame Details</h3>
+                    <div class="mgmt-details">
+                        <div class="detail-row"><span>Beacons</span><span id="pkt-beacons" class="mono">0</span></div>
+                        <div class="detail-row"><span>Probe Requests</span><span id="pkt-probe-req"
+                                class="mono">0</span></div>
+                        <div class="detail-row"><span>Probe Responses</span><span id="pkt-probe-resp"
+                                class="mono">0</span></div>
+                        <div class="detail-row"><span>Deauths</span><span id="pkt-deauth" class="mono">0</span></div>
+                        <div class="detail-row"><span>Auth</span><span id="pkt-auth" class="mono">0</span></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Channel Activity</h3>
+                    <div class="channel-bars" id="channel-bars">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ PROBE MONITOR ═══ -->
+        <section class="page" id="page-probes">
+            <div class="page-header">
+                <h1>PROBE <span class="accent">MONITOR</span></h1>
+                <p class="subtitle">Sniff 802.11 Probe Requests to view device network history</p>
+            </div>
+            <div class="toolbar">
+                <button class="btn btn-primary" id="btn-probes-start" onclick="toggleProbeMonitor()">
+                    <span class="btn-icon">&gt;</span> START SNIFFING
+                </button>
+                <button class="btn btn-secondary" onclick="clearProbes()">CLEAR LOG</button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table" id="probes-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>MAC Address</th>
+                            <th>Requested SSID</th>
+                            <th>RSSI</th>
+                            <th>Signal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="probes-tbody">
+                        <tr>
+                            <td colspan="5" class="empty-state">Click START SNIFFING to capture probe requests</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ═══ DEAUTHER ═══ -->
+        <section class="page" id="page-deauth">
+            <div class="page-header">
+                <h1>WIFI <span class="accent-danger">DEAUTHER</span></h1>
+                <p class="subtitle">802.11 Deauthentication frame injection</p>
+            </div>
+
+            <div class="disclaimer danger">
+                [!] WARNING: Deauthentication attacks are ILLEGAL in most jurisdictions without explicit authorization.
+                Only use on YOUR OWN networks for educational purposes!
+            </div>
+
+            <div class="disclaimer warning">
+                [i] If the target channel differs from the AP channel, the radio retunes and your browser
+                may drop until you press STOP. Match the AP channel to stay online.
+            </div>
+
+            <div class="card">
+                <h3>Target Configuration</h3>
+                <div class="form-group">
+                    <label>Target BSSID (MAC Address)</label>
+                    <input type="text" class="input" id="deauth-bssid" placeholder="FF:FF:FF:FF:FF:FF (broadcast)"
+                        value="FF:FF:FF:FF:FF:FF">
+                </div>
+                <div class="form-group">
+                    <label>Client MAC (optional — blank = broadcast)</label>
+                    <input type="text" class="input" id="deauth-client" placeholder="FF:FF:FF:FF:FF:FF"
+                        value="FF:FF:FF:FF:FF:FF">
+                </div>
+                <div class="form-group">
+                    <label>Channel (1-13, 0 = hop)</label>
+                    <input type="number" class="input" id="deauth-channel" placeholder="1" min="0" max="13" value="1">
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-danger" id="btn-deauth" onclick="toggleDeauth()">
+                        <span class="btn-icon">&gt;</span> START ATTACK
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-grid two-col">
+                <div class="stat-card mini">
+                    <span class="stat-value mono" id="deauth-count">0</span>
+                    <span class="stat-label">Frames Sent</span>
+                </div>
+                <div class="stat-card mini">
+                    <span class="stat-value" id="deauth-status-val">IDLE</span>
+                    <span class="stat-label">Status</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ BEACON SPAM ═══ -->
+        <section class="page" id="page-beacon">
+            <div class="page-header">
+                <h1>BEACON <span class="accent-danger">SPAM</span></h1>
+                <p class="subtitle">Flood the area with fake WiFi network names</p>
+            </div>
+
+            <div class="disclaimer danger">
+                [!] WARNING: Beacon flooding may disrupt legitimate network discovery.
+                Only use in controlled environments for educational purposes!
+            </div>
+
+            <div class="card">
+                <h3>Beacon Spam Control</h3>
+                <p class="card-desc">Broadcasts many fake APs with randomized MACs.</p>
+                <div class="form-group checkbox-group" style="margin-top: 1rem; margin-bottom: 1rem;">
+                    <input type="checkbox" id="beacon-rickroll">
+                    <label for="beacon-rickroll">Rickroll Mode (Broadcasts "Never Gonna Give You Up" lyrics)</label>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-danger" id="btn-beacon" onclick="toggleBeacon()">
+                        <span class="btn-icon">&gt;</span> START SPAM
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-grid two-col">
+                <div class="stat-card mini">
+                    <span class="stat-value mono" id="beacon-count">0</span>
+                    <span class="stat-label">Beacons Sent</span>
+                </div>
+                <div class="stat-card mini">
+                    <span class="stat-value" id="beacon-status-val">IDLE</span>
+                    <span class="stat-label">Status</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>SSID Preview</h3>
+                <div class="ssid-list">
+                    <span class="ssid-tag">FBI Surveillance Van #3</span>
+                    <span class="ssid-tag">Pretty Fly for a WiFi</span>
+                    <span class="ssid-tag">Bill Wi the Science Fi</span>
+                    <span class="ssid-tag">Abraham Linksys</span>
+                    <span class="ssid-tag">Wu Tang LAN</span>
+                    <span class="ssid-tag">Martin Router King Jr</span>
+                    <span class="ssid-tag">The Promised LAN</span>
+                    <span class="ssid-tag">Loading...</span>
+                    <span class="ssid-tag">404 Network Unavailable</span>
+                    <span class="ssid-tag">Get Off My LAN</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ PMKID CAPTURE ═══ -->
+        <section class="page" id="page-pmkid">
+            <div class="page-header">
+                <h1>PMKID <span class="accent-danger">CAPTURE</span></h1>
+                <p class="subtitle">Sniff EAPOL frames to extract PMKID hashes for offline cracking</p>
+            </div>
+
+            <div class="disclaimer warning">
+                [!] Blank target = passive sniff on the current channel (rarely captures). Set a target
+                AP + channel for active mode — it parks there and deauths the AP's clients to force the
+                handshake. Active mode retunes the radio, so the dashboard may drop until you stop.
+            </div>
+
+            <div class="card">
+                <div class="input-group">
+                    <label>Target AP BSSID (optional — blank = passive)</label>
+                    <input type="text" id="pmkid-bssid" class="input-field mono" placeholder="XX:XX:XX:XX:XX:XX">
+                </div>
+                <div class="input-group">
+                    <label>Channel (0 = stay on AP channel)</label>
+                    <input type="number" id="pmkid-channel" class="input-field" value="0" min="0" max="13">
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <button class="btn btn-primary" id="btn-pmkid-toggle" onclick="togglePmkid()">
+                    <span class="btn-icon">&gt;</span> START SNIFFING
+                </button>
+                <button class="btn btn-secondary" onclick="clearPmkid()">CLEAR LOG</button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table" id="pmkid-table">
+                    <thead>
+                        <tr>
+                            <th>AP BSSID</th>
+                            <th>Captured PMKID <span style="font-size:0.8rem; color:var(--text-dim)">(Format:
+                                    *16200*BSSID*CLIENT*PMKID)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="pmkid-tbody">
+                        <tr>
+                            <td colspan="2" class="empty-state">Click START SNIFFING and capture client associations
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ═══ BLUETOOTH SPAM ═══ -->
+        <section class="page" id="page-blespam">
+            <div class="page-header">
+                <h1>BLUETOOTH <span class="accent-danger">SPAM</span></h1>
+                <p class="subtitle">Broadcast spoofed pairing requests to nearby devices</p>
+            </div>
+
+            <div class="disclaimer warning">
+                [!] WARNING: Continuously sending pairing requests can disrupt nearby devices (e.g. Apple AirPods
+                popups, Windows Swift Pair). Use responsibly.
+            </div>
+
+            <div class="card">
+                <h3>Apple Device Spoofing</h3>
+                <p class="card-desc">Triggers Apple pairing popups on nearby devices; MAC randomized each broadcast.</p>
+                <div class="form-actions" style="margin-top: 1rem;">
+                    <button class="btn btn-warning" id="btn-blespam" onclick="toggleBleSpam()">
+                        <span class="btn-icon">&gt;</span> START SPAM
+                    </button>
+                    <div class="status-indicator" style="display:inline-block; margin-left:1rem;">
+                        Status: <span id="blespam-status" style="font-weight:bold; color:var(--text)">IDLE</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ BAD USB (HID) ═══ -->
+        <section class="page" id="page-badusb">
+            <div class="page-header">
+                <h1>BAD<span class="accent-danger">USB</span></h1>
+                <p class="subtitle">Execute keystroke injection payloads on the connected host</p>
+            </div>
+
+            <div class="disclaimer danger">
+                [!] BadUSB is not enabled in this firmware build (TinyUSB/HID not linked).
+                The page is kept for future support on ESP32-S3 native USB boards.
+            </div>
+
+            <div class="disclaimer danger">
+                [!] WARNING: Keystroke injection can execute arbitrary code on the target host.
+                Ensure you have explicit permission before plugging this device into any computer.
+            </div>
+
+            <div class="card">
+                <h3>Payload Script (DuckyScript Syntax)</h3>
+                <div class="form-group">
+                    <textarea id="badusb-script" class="input" style="height: 200px; font-family: monospace;"
+                        spellcheck="false">
+REM Example Payload (Windows)
+GUI r
+DELAY 500
+STRING notepad.exe
+ENTER
+DELAY 500
+STRING Hello from ESP32 Hacking Tool!
+ENTER
+                    </textarea>
+                </div>
+                <div class="form-actions"
+                    style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                    <button class="btn btn-danger" id="btn-badusb" onclick="executeBadUsb()" disabled
+                        style="opacity:0.5; cursor:not-allowed;">
+                        <span class="btn-icon">&gt;</span> UNAVAILABLE
+                    </button>
+                    <div class="status-indicator">
+                        Status: <span id="badusb-status" style="font-weight:bold; color:var(--text-dim)">NOT BUILT</span>
+                    </div>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div style="height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden;">
+                        <div id="badusb-progress"
+                            style="height: 100%; width: 0%; background: var(--danger); transition: width 0.3s ease;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ WIFI KARMA ═══ -->
+        <section class="page" id="page-karma">
+            <div class="page-header">
+                <h1>WIFI <span class="accent-danger">KARMA</span></h1>
+                <p class="subtitle">Dynamically clone probed networks to capture clients</p>
+            </div>
+
+            <div class="disclaimer danger">
+                [!] WARNING: A Karma attack creates open access points that mimic legitimate networks.
+                This causes nearby devices to auto-connect to the ESP32, exposing their traffic.
+            </div>
+
+            <div class="card">
+                <h3>Attack Dashboard</h3>
+                <p class="card-desc">Clones the SSIDs clients probe for, so they associate to this AP.</p>
+                <div class="form-actions" style="margin-top: 1rem;">
+                    <button class="btn btn-danger" id="btn-karma" onclick="toggleKarma()">
+                        <span class="btn-icon">&gt;</span> ENGAGE KARMA
+                    </button>
+                    <div class="status-indicator" style="display:inline-block; margin-left:1rem;">
+                        Status: <span id="karma-status" style="font-weight:bold; color:var(--text)">IDLE</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ WIFI JAMMER ═══ -->
+        <section class="page" id="page-jammer">
+            <div class="page-header">
+                <h1>WIFI <span class="accent">JAMMER</span></h1>
+                <p class="subtitle">Multi-channel RF noise via beacon flooding</p>
+            </div>
+            <div class="card">
+                <div class="input-group">
+                    <label>Jammer Mode</label>
+                    <select id="jammer-mode" class="input-field">
+                        <option value="0">Deauth All (Fast)</option>
+                        <option value="1">Silence / Noise</option>
+                        <option value="2">Combined (Deauth + Noise)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Dwell Time (ms per channel)</label>
+                    <input type="number" id="jammer-dwell" class="input-field" value="50" min="10" max="500">
+                </div>
+                <div class="input-group" style="align-items: center; justify-content: space-between;">
+                    <div>
+                        <div style="font-size:1.2rem; margin-bottom: 0.5rem;">Total Frames Sent: <span id="jammer-count" class="accent mono bg-dark">0</span></div>
+                        <div style="font-size:0.9rem; color:var(--text-dim);">Status: <span id="jammer-status-val">IDLE</span> | Ch: <span id="jammer-ch-val">-</span></div>
+                    </div>
+                    <button class="btn btn-primary" id="btn-jammer" onclick="toggleJammer()">
+                        <span class="btn-icon">&#128683;</span> START JAMMER
+                    </button>
+                </div>
+                <p class="help-text" style="margin-top:1rem;">
+                    Hops channels 1-13 and floods beacon frames as RF noise.
+                </p>
+            </div>
+        </section>
+
+        <!-- ═══ ROGUE AP DETECTOR ═══ -->
+        <section class="page" id="page-rogueap">
+            <div class="page-header">
+                <h1>ROGUE AP <span class="accent">DETECTOR</span></h1>
+                <p class="subtitle">Scan for Evil Twins and suspicious Access Points</p>
+            </div>
+            <div class="toolbar">
+                <button class="btn btn-primary" id="btn-rogueap-toggle" onclick="toggleRogueAp()">
+                    <span class="btn-icon">&gt;</span> START DETECTOR
+                </button>
+                <span class="result-count" id="rogueap-count">0 threats found</span>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Threat</th>
+                            <th>SSID</th>
+                            <th>BSSID</th>
+                            <th>CH</th>
+                            <th>RSSI</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rogueap-tbody">
+                        <tr>
+                            <td colspan="6" class="empty-state">Detector inactive</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="help-text" style="margin-top:1rem;">
+                Flags evil-twin SSIDs, open clones of encrypted networks, and suspicious vendor MACs.
+            </p>
+        </section>
+
+        <!-- ═══ WPS ATTACK ═══ -->
+        <section class="page" id="page-wps">
+            <div class="page-header">
+                <h1>WPS <span class="accent">ATTACK</span> <span style="font-size:0.9rem; color:var(--text-dim)">(demo)</span></h1>
+                <p class="subtitle">Demonstrates WPS PIN derivation — does not crack real routers on ESP32</p>
+            </div>
+
+            <div class="disclaimer danger">
+                [!] The ESP32 only supports the WPS <em>enrollee</em> role — it cannot brute-force a
+                router's PIN (no Reaver/Pixie-Dust on this chip). This page demonstrates PIN derivation
+                and will fail against real APs.
+            </div>
+
+            <div class="card">
+                <div class="input-group">
+                    <label>Target BSSID</label>
+                    <input type="text" id="wps-bssid" class="input-field mono" placeholder="XX:XX:XX:XX:XX:XX">
+                </div>
+                <div class="input-group">
+                    <label>Channel</label>
+                    <input type="number" id="wps-channel" class="input-field" value="1" min="1" max="14">
+                </div>
+                <div class="input-group" style="align-items: center; justify-content: space-between;">
+                    <div>
+                        <div style="font-size:1.2rem; margin-bottom: 0.5rem;">Current PIN: <span id="wps-current-pin" class="accent mono">---</span></div>
+                        <div style="font-size:0.9rem; color:var(--text-dim);">Attempts: <span id="wps-attempts">0</span></div>
+                    </div>
+                    <button class="btn btn-primary" id="btn-wps" onclick="toggleWps()">
+                        <span class="btn-icon">&#128274;</span> START ATTACK
+                    </button>
+                </div>
+                
+                <div id="wps-success-box" style="display:none; margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--accent); background: rgba(0, 255, 213, 0.1); border-radius: 4px;">
+                    <h3 style="color:var(--accent); margin-top:0;">WPS PIN FOUND!</h3>
+                    <div style="font-size: 2rem; font-weight: bold;" class="mono accent" id="wps-cracked-pin">--------</div>
+                </div>
+
+                <p class="help-text" style="margin-top:1rem;">
+                    This attack exploits the algorithm used by many routers to derive their default WPS PIN from their MAC address, and also tries common default PINs. Note: Due to rate limiting, this can take a while.
+                </p>
+            </div>
+        </section>
+
+        <!-- ═══ DNS SPOOFING ═══ -->
+        <section class="page" id="page-dns">
+            <div class="page-header">
+                <h1>DNS <span class="accent">SPOOFING</span></h1>
+                <p class="subtitle">Manage Captive Portal DNS redirection rules</p>
+            </div>
+
+            <div class="card">
+                <h3>Add Spoof Rule</h3>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <div style="flex: 2;">
+                        <label class="help-text">Domain (supports * wildcard)</label>
+                        <input type="text" class="input-field" id="dns-new-domain" placeholder="*.google.com">
+                    </div>
+                    <div style="flex: 1;">
+                        <label class="help-text">Target IP</label>
+                        <input type="text" class="input-field mono" id="dns-new-ip" placeholder="192.168.4.1">
+                    </div>
+                    <div style="flex: 0; display:flex; align-items:flex-end;">
+                        <button class="btn btn-primary" onclick="addDnsRule()">ADD RULE</button>
+                    </div>
+                </div>
+                <p class="help-text" style="margin-top:0.5rem;">Default behavior (if no rule matches): Redirects ALL requests to the Evil Portal IP (192.168.4.1).</p>
+            </div>
+
+            <div style="display:flex; gap: 1rem; margin-top: 1.5rem;">
+                <div class="card" style="flex: 1;">
+                    <h3>Active Rules</h3>
+                    <div class="table-container" style="max-height: 250px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Domain</th>
+                                    <th>Target IP</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dns-rules-tbody">
+                                <tr><td colspan="3" class="empty-state">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card" style="flex: 1;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0;">Query Log</h3>
+                        <button class="btn-mini" onclick="clearDnsLog()">CLEAR</button>
+                    </div>
+                    <div class="table-container" style="max-height: 250px; margin-top: 1rem;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Domain</th>
+                                    <th>Client IP</th>
+                                    <th>Spoofed</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dns-log-tbody">
+                                <tr><td colspan="3" class="empty-state">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ CONNECTED CLIENTS ═══ -->
+        <section class="page" id="page-clients">
+            <div class="page-header">
+                <h1>CONNECTED <span class="accent">CLIENTS</span></h1>
+                <p class="subtitle">View devices currently connected to this AP</p>
+            </div>
+            <div class="toolbar">
+                <button class="btn btn-primary" onclick="loadClients()">
+                    <span class="btn-icon">&#8635;</span> REFRESH
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>MAC Address</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clients-tbody">
+                        <tr>
+                            <td colspan="2" class="empty-state">No clients connected</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ═══ SETTINGS ═══ -->
+        <section class="page" id="page-settings">
+            <div class="page-header">
+                <h1>SYSTEM <span class="accent">SETTINGS</span></h1>
+                <p class="subtitle">Configure AP parameters and features (Requires Reboot)</p>
+            </div>
+
+            <div class="card">
+                <h3>Access Point Configuration</h3>
+                <div class="form-group">
+                    <label>SSID Name</label>
+                    <input type="text" id="set-ssid" class="input-field" maxlength="32">
+                </div>
+                <div class="form-group">
+                    <label>Password (leave blank for Open)</label>
+                    <input type="text" id="set-pass" class="input-field" maxlength="64">
+                </div>
+                <div class="form-group">
+                    <label>WiFi Channel (1-11)</label>
+                    <input type="number" id="set-channel" class="input-field" min="1" max="11">
+                </div>
+                <br>
+                <h3>Advanced Features</h3>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="set-rnd-mac">
+                    <label for="set-rnd-mac">Auto-Randomize Station MAC on Boot</label>
+                </div>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="set-evil-portal">
+                    <label for="set-evil-portal">Enable Captive/Evil Portal DNS (Redirects all traffic to ESP32)</label>
+                </div>
+                <div class="form-group">
+                    <label>Captive Portal Template</label>
+                    <select id="set-portal-template" class="input-field">
+                        <option value="/portal_generic.html">Generic Router Update</option>
+                        <option value="/portal_google.html">Google Sign-in</option>
+                        <option value="/portal_facebook.html">Facebook Login</option>
+                    </select>
+                </div>
+                <br>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="saveSettings()">SAVE & REBOOT</button>
+                    <button class="btn btn-danger" onclick="powerOffSystem()">POWER OFF SYSTEM</button>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 2rem;">
+                <h3>System Actions</h3>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" onclick="randomizeMacNow()">RANDOMIZE MAC NOW</button>
+                    <button class="btn btn-danger" onclick="rebootSystem()">REBOOT DEVICE</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="/app.js"></script>
+</body>
+
+</html>
