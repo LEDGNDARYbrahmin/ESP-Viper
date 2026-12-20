@@ -1,803 +1,2197 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HACKTOOL ESP32-S3 | WiFi Penetration Testing Framework</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-dark: #0a0a0f;
-            --bg-card: #12121a;
-            --bg-elevated: #1a1a25;
-            --accent-cyan: #00ffd5;
-            --accent-cyan-dim: rgba(0, 255, 213, 0.15);
-            --accent-magenta: #ff00aa;
-            --accent-magenta-dim: rgba(255, 0, 170, 0.15);
-            --accent-purple: #8b5cf6;
-            --text-primary: #f0f0f5;
-            --text-secondary: #8888a0;
-            --text-muted: #555566;
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --success: #10b981;
-            --warning: #f59e0b;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Outfit', sans-serif;
-            background: var(--bg-dark);
-            color: var(--text-primary);
-            min-height: 100vh;
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
-
-        /* Animated Background */
-        .bg-grid {
-            position: fixed;
-            inset: 0;
-            background-image: 
-                linear-gradient(rgba(0, 255, 213, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 255, 213, 0.03) 1px, transparent 1px);
-            background-size: 60px 60px;
-            animation: gridMove 20s linear infinite;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        @keyframes gridMove {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(60px, 60px); }
-        }
-
-        .glow-orb {
-            position: fixed;
-            width: 600px;
-            height: 600px;
-            border-radius: 50%;
-            filter: blur(120px);
-            opacity: 0.15;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .glow-orb.cyan {
-            background: var(--accent-cyan);
-            top: -200px;
-            right: -200px;
-            animation: pulseCyan 8s ease-in-out infinite;
-        }
-
-        .glow-orb.magenta {
-            background: var(--accent-magenta);
-            bottom: -200px;
-            left: -200px;
-            animation: pulseMagenta 8s ease-in-out infinite 4s;
-        }
-
-        @keyframes pulseCyan {
-            0%, 100% { transform: scale(1); opacity: 0.15; }
-            50% { transform: scale(1.2); opacity: 0.25; }
-        }
-
-        @keyframes pulseMagenta {
-            0%, 100% { transform: scale(1); opacity: 0.15; }
-            50% { transform: scale(1.2); opacity: 0.25; }
-        }
-
-        /* Navigation */
-        nav {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 100;
-            padding: 1rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(10, 10, 15, 0.8);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border-subtle);
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 700;
-            font-size: 1.4rem;
-            color: var(--accent-cyan);
-            text-decoration: none;
-        }
-
-        .logo-icon {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-            list-style: none;
-        }
-
-        .nav-links a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.2s;
-        }
-
-        .nav-links a:hover {
-            color: var(--accent-cyan);
-        }
-
-        .nav-cta {
-            background: var(--accent-cyan);
-            color: var(--bg-dark) !important;
-            padding: 0.6rem 1.5rem;
-            border-radius: 8px;
-            font-weight: 600;
-        }
-
-        /* Hero Section */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 8rem 2rem 4rem;
-            position: relative;
-            z-index: 1;
-        }
-
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            background: var(--accent-cyan-dim);
-            border: 1px solid rgba(0, 255, 213, 0.3);
-            border-radius: 100px;
-            font-size: 0.85rem;
-            color: var(--accent-cyan);
-            margin-bottom: 2rem;
-        }
-
-        .hero-badge::before {
-            content: '';
-            width: 8px;
-            height: 8px;
-            background: var(--accent-cyan);
-            border-radius: 50%;
-            animation: blink 2s infinite;
-        }
-
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-
-        .hero h1 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: clamp(3rem, 8vw, 6rem);
-            font-weight: 800;
-            line-height: 1.1;
-            margin-bottom: 1.5rem;
-            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-cyan) 50%, var(--accent-magenta) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .hero p {
-            font-size: 1.25rem;
-            color: var(--text-secondary);
-            max-width: 600px;
-            margin-bottom: 3rem;
-        }
-
-        .hero-buttons {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 1rem 2rem;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 1rem;
-            text-decoration: none;
-            transition: all 0.3s;
-            cursor: pointer;
-            border: none;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-cyan), #00ccaa);
-            color: var(--bg-dark);
-            box-shadow: 0 4px 30px rgba(0, 255, 213, 0.3);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 40px rgba(0, 255, 213, 0.4);
-        }
-
-        .btn-secondary {
-            background: var(--bg-card);
-            color: var(--text-primary);
-            border: 1px solid var(--border-subtle);
-        }
-
-        .btn-secondary:hover {
-            border-color: var(--accent-cyan);
-            background: var(--bg-elevated);
-        }
-
-        /* Features Grid */
-        .features {
-            padding: 6rem 2rem;
-            max-width: 1400px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 1;
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 4rem;
-        }
-
-        .section-header h2 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-
-        .section-header p {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .feature-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 16px;
-            padding: 2rem;
-            transition: all 0.3s;
-        }
-
-        .feature-card:hover {
-            border-color: rgba(0, 255, 213, 0.3);
-            transform: translateY(-4px);
-        }
-
-        .feature-icon {
-            width: 56px;
-            height: 56px;
-            background: var(--accent-cyan-dim);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .feature-card:nth-child(2) .feature-icon {
-            background: var(--accent-magenta-dim);
-        }
-
-        .feature-card:nth-child(3) .feature-icon {
-            background: rgba(139, 92, 246, 0.15);
-        }
-
-        .feature-card:nth-child(4) .feature-icon {
-            background: rgba(16, 185, 129, 0.15);
-        }
-
-        .feature-card:nth-child(5) .feature-icon {
-            background: rgba(245, 158, 11, 0.15);
-        }
-
-        .feature-card:nth-child(6) .feature-icon {
-            background: rgba(236, 72, 153, 0.15);
-        }
-
-        .feature-card h3 {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin-bottom: 0.75rem;
-        }
-
-        .feature-card p {
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-        }
-
-        /* Hardware Section */
-        .hardware {
-            padding: 6rem 2rem;
-            background: var(--bg-card);
-            position: relative;
-            z-index: 1;
-        }
-
-        .hardware-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4rem;
-            align-items: center;
-        }
-
-        @media (max-width: 900px) {
-            .hardware-container {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .hardware-content h2 {
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-        }
-
-        .hardware-content p {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-            margin-bottom: 2rem;
-        }
-
-        .specs-list {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .spec-item {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem;
-            background: var(--bg-elevated);
-            border-radius: 10px;
-        }
-
-        .spec-icon {
-            width: 40px;
-            height: 40px;
-            background: var(--accent-cyan-dim);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .spec-text {
-            font-weight: 500;
-        }
-
-        .spec-value {
-            color: var(--accent-cyan);
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .hardware-visual {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .board-preview {
-            width: 100%;
-            max-width: 400px;
-            aspect-ratio: 1;
-            background: linear-gradient(135deg, var(--bg-elevated), var(--bg-dark));
-            border-radius: 24px;
-            border: 2px solid var(--border-subtle);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .board-preview::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(135deg, rgba(0, 255, 213, 0.1), rgba(255, 0, 170, 0.1));
-        }
-
-        .board-icon {
-            font-size: 6rem;
-            margin-bottom: 1rem;
-            position: relative;
-            z-index: 1;
-        }
-
-        .board-label {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--accent-cyan);
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Installation Section */
-        .installation {
-            padding: 6rem 2rem;
-            max-width: 1000px;
-            margin: 0 auto;
-            position: relative;
-            z-index: 1;
-        }
-
-        .install-steps {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .install-step {
-            display: flex;
-            gap: 1.5rem;
-            padding: 1.5rem;
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 16px;
-            align-items: flex-start;
-        }
-
-        .step-number {
-            width: 48px;
-            height: 48px;
-            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 700;
-            font-size: 1.25rem;
-            color: var(--bg-dark);
-            flex-shrink: 0;
-        }
-
-        .step-content h3 {
-            font-size: 1.2rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .step-content p {
-            color: var(--text-secondary);
-        }
-
-        .step-content code {
-            display: inline-block;
-            margin-top: 0.75rem;
-            padding: 0.5rem 1rem;
-            background: var(--bg-dark);
-            border-radius: 8px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.9rem;
-            color: var(--accent-cyan);
-        }
-
-        /* Footer */
-        footer {
-            padding: 4rem 2rem;
-            border-top: 1px solid var(--border-subtle);
-            text-align: center;
-            position: relative;
-            z-index: 1;
-        }
-
-        .footer-content {
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .footer-logo {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--accent-cyan);
-            margin-bottom: 1rem;
-        }
-
-        .footer-disclaimer {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-bottom: 2rem;
-            padding: 1rem;
-            background: rgba(255, 51, 85, 0.1);
-            border: 1px solid rgba(255, 51, 85, 0.2);
-            border-radius: 8px;
-        }
-
-        .footer-links {
-            display: flex;
-            justify-content: center;
-            gap: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .footer-links a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        .footer-links a:hover {
-            color: var(--accent-cyan);
-        }
-
-        .footer-copyright {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none;
-            }
-
-            .hero h1 {
-                font-size: 2.5rem;
-            }
-
-            .hero p {
-                font-size: 1rem;
-            }
-
-            .features-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP-VIPER // ESP32-S3 Wireless Research Platform</title>
+  <meta name="description" content="ESP-Viper: ESP32-S3 wireless telemetry, diagnostics, and authorized security research firmware built on ESP-IDF.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS (Derived from DESIGN.md — SpaceX Aerospace Monochrome)
+       ========================================================================== */
+    :root {
+      /* Palette */
+      --color-bg-dark: #000000;
+      --color-surface: #08080a;
+      --color-surface-elevated: #111114;
+      --color-text-light: #FFFFFF;
+      --color-text-soft: #F0F0FA;
+      --color-text-muted: #EDEDEE;
+      --color-text-secondary: #808080;
+      --color-accent: #0000EE;
+      --color-border: rgba(255, 255, 255, 0.14);
+      --color-border-strong: rgba(255, 255, 255, 0.38);
+      --color-border-subtle: rgba(255, 255, 255, 0.08);
+
+      /* Typography */
+      --font-display: 'D-DIN-Bold', 'D-DIN', 'Barlow Condensed', sans-serif;
+      --font-sans: 'D-DIN', 'Barlow Condensed', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Roboto Mono', monospace;
+
+      --text-xs: 12px;
+      --text-sm: 13px;
+      --text-base: 14px;
+      --text-lg: 16px;
+      --text-xl: 18px;
+      --text-2xl: 20px;
+      --text-3xl: 51px;
+
+      /* Spacing Scale (4px base unit) */
+      --space-1: 1px;
+      --space-2: 3px;
+      --space-3: 6px;
+      --space-4: 8px;
+      --space-5: 12px;
+      --space-6: 13px;
+      --space-7: 14px;
+      --space-8: 16px;
+      --space-9: 18px;
+      --space-10: 20px;
+      --space-11: 24px;
+      --space-12: 30px;
+      --space-13: 32px;
+      --space-14: 40px;
+      --space-16: 64px;
+      --space-20: 96px;
+
+      /* Shapes */
+      --radius-sm: 2px;
+      --radius-md: 4px;
+      --radius-lg: 8px;
+
+      /* Motion */
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-fast: 0.2s;
+      --dur-base: 0.32s;
+      --dur-slow: 0.78s;
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--color-bg-dark);
+      color: var(--color-text-light);
+      font-size: var(--text-base);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--color-bg-dark);
+      color: var(--color-text-light);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-text-light);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 var(--space-11);
+    }
+
+    /* ==========================================================================
+       ANIMATIONS (SpaceX Kinetic Entrance)
+       ========================================================================== */
+    @keyframes cm-hero-line-in {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes cm-hero-cta-in {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity var(--dur-slow) var(--ease-out-quint),
+                  transform var(--dur-slow) var(--ease-out-quint);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       NAVIGATION
+       ========================================================================== */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(12px);
+      border-bottom: var(--space-1) solid var(--color-border-subtle);
+      transition: background var(--dur-base) var(--ease-out-quint),
+                  border-color var(--dur-base) var(--ease-out-quint);
+    }
+
+    .site-header.scrolled {
+      background: rgba(0, 0, 0, 0.96);
+      border-bottom-color: var(--color-border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-11);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-5);
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--color-text-light);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--color-text-light);
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+      list-style: none;
+    }
+
+    .nav-link {
+      position: relative;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      padding: var(--space-3) 0;
+      transition: color var(--dur-base) var(--ease-out-quint);
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background: var(--color-text-light);
+      transition: width var(--dur-fast) var(--ease-out-expo);
+    }
+
+    .nav-link:hover,
+    .nav-link:focus-visible {
+      color: var(--color-text-light);
+    }
+
+    .nav-link:hover::after,
+    .nav-link:focus-visible::after {
+      width: 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-3) var(--space-5);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-text-light);
+      animation: pulse-dot 2s infinite;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       BUTTONS (SpaceX Wireframe Fill Inversion)
+       ========================================================================== */
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-4);
+      padding: var(--space-7) var(--space-12);
+      border: 1px solid var(--color-text-light);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-text-light);
+      background: transparent;
+      overflow: hidden;
+      transition: background-color var(--dur-base) var(--ease-out-quint),
+                  color var(--dur-base) var(--ease-out-quint),
+                  border-color var(--dur-base) var(--ease-out-quint),
+                  transform var(--dur-base) var(--ease-out-expo);
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--color-text-light);
+      color: var(--color-bg-dark);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-solid {
+      background-color: var(--color-text-light);
+      color: var(--color-bg-dark);
+    }
+
+    .btn-solid:hover:not(:disabled) {
+      background-color: transparent;
+      color: var(--color-text-light);
+    }
+
+    .btn-ghost {
+      border-color: var(--color-border-strong);
+      color: var(--color-text-muted);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--color-text-light);
+      background-color: var(--color-text-light);
+      color: var(--color-bg-dark);
+    }
+
+    .btn-sm {
+      padding: var(--space-4) var(--space-8);
+      font-size: var(--text-xs);
+    }
+
+    /* ==========================================================================
+       HERO SECTION (Full-Viewport Telemetry Canvas)
+       ========================================================================== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-top: 88px;
+      padding-bottom: var(--space-14);
+      border-bottom: 1px solid var(--color-border);
+      overflow: hidden;
+    }
+
+    #telemetry-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.55) 0%,
+        rgba(0, 0, 0, 0.15) 38%,
+        rgba(0, 0, 0, 0.78) 76%,
+        rgba(0, 0, 0, 0.98) 100%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hero-hud-top {
+      position: absolute;
+      top: 88px;
+      left: 0;
+      right: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .hud-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      padding: var(--space-5) 0;
+      border-bottom: 1px solid var(--color-border-subtle);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      letter-spacing: 0.1em;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      pointer-events: auto;
+    }
+
+    .hud-chip {
+      padding: var(--space-2) var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      letter-spacing: 0.08em;
+      transition: all var(--dur-fast) var(--ease-out-quint);
+    }
+
+    .hud-chip:hover,
+    .hud-chip[aria-pressed="true"] {
+      border-color: var(--color-text-light);
+      color: var(--color-text-light);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+      margin-top: auto;
+      padding-top: var(--space-20);
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-5);
+      animation: 0.82s var(--ease-out-quint) 0.08s both cm-hero-line-in;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 7.5vw, 84px);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--color-text-light);
+      margin-bottom: var(--space-8);
+      animation: 0.78s var(--ease-out-quint) 0.28s both cm-hero-line-in;
+    }
+
+    .hero-subtitle {
+      font-size: var(--text-xl);
+      color: var(--color-text-muted);
+      max-width: 600px;
+      margin-bottom: var(--space-12);
+      line-height: 1.55;
+      animation: 0.62s var(--ease-out-expo) 0.48s both cm-hero-cta-in;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      margin-bottom: var(--space-14);
+      animation: 0.62s var(--ease-out-expo) 0.62s both cm-hero-cta-in;
+    }
+
+    /* Live Telemetry Strip (Data Visibility Principle) */
+    .telemetry-strip {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid var(--color-border);
+      padding-top: var(--space-10);
+      gap: var(--space-8);
+    }
+
+    .metric-cell {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      color: var(--color-text-light);
+      letter-spacing: 0.04em;
+    }
+
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+    }
+
+    /* ==========================================================================
+       SECTIONS COMMON
+       ========================================================================== */
+    .section {
+      padding: var(--space-20) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: var(--space-10);
+      margin-bottom: var(--space-14);
+    }
+
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-4);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4.2vw, var(--text-3xl));
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-text-light);
+    }
+
+    .section-desc {
+      max-width: 460px;
+      font-size: var(--text-lg);
+      color: var(--color-text-secondary);
+    }
+
+    /* ==========================================================================
+       MODULE EXPLORER (Progressive Disclosure + Filterable Grid)
+       ========================================================================== */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      margin-bottom: var(--space-11);
+      padding-bottom: var(--space-8);
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    .filter-tab {
+      padding: var(--space-4) var(--space-8);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-text-secondary);
+      transition: all var(--dur-base) var(--ease-out-quint);
+    }
+
+    .filter-tab:hover {
+      border-color: var(--color-border-strong);
+      color: var(--color-text-light);
+    }
+
+    .filter-tab[aria-selected="true"] {
+      background: var(--color-text-light);
+      color: var(--color-bg-dark);
+      border-color: var(--color-text-light);
+      font-weight: 700;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 260px;
+      flex: 0 1 320px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: var(--space-4) var(--space-8);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-light);
+      letter-spacing: 0.06em;
+      transition: border-color var(--dur-fast) var(--ease-out-quint);
+    }
+
+    .search-input::placeholder {
+      color: var(--color-text-secondary);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--color-text-light);
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--color-border);
+      border-left: 1px solid var(--color-border);
+    }
+
+    .module-card {
+      position: relative;
+      padding: var(--space-11);
+      border-right: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-bg-dark);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      transition: background-color var(--dur-base) var(--ease-out-quint);
+    }
+
+    .module-card:hover {
+      background: var(--color-surface-elevated);
+    }
+
+    .module-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .module-code {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      letter-spacing: 0.12em;
+    }
+
+    .module-cat {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: var(--space-2) var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .module-name {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-text-light);
+    }
+
+    .module-desc {
+      font-size: var(--text-base);
+      color: var(--color-text-secondary);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .module-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: var(--space-5);
+      border-top: 1px solid var(--color-border-subtle);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+    }
+
+    .module-detail-btn {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-light);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid transparent;
+      transition: border-color var(--dur-fast);
+    }
+
+    .module-detail-btn:hover {
+      border-bottom-color: var(--color-text-light);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: var(--space-16) var(--space-11);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+      border-right: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    /* ==========================================================================
+       HARDWARE & PARTITION ARCHITECTURE
+       ========================================================================== */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: var(--space-14);
+      align-items: start;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .spec-table tr {
+      border-bottom: 1px solid var(--color-border-subtle);
+      transition: background var(--dur-fast);
+    }
+
+    .spec-table tr:hover {
+      background: var(--color-surface-elevated);
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: var(--space-8) var(--space-4);
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+
+    .spec-table th {
+      color: var(--color-text-secondary);
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      width: 40%;
+    }
+
+    .spec-table td {
+      color: var(--color-text-light);
+      font-weight: 500;
+    }
+
+    .schematic-card {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      padding: var(--space-11);
+    }
+
+    .schematic-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-8);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .board-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Partition Map */
+    .partition-block {
+      margin-top: var(--space-14);
+    }
+
+    .partition-bar {
+      display: flex;
+      height: 44px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin: var(--space-5) 0 var(--space-8);
+    }
+
+    .part-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      border-right: 1px solid var(--color-bg-dark);
+      color: var(--color-text-light);
+      background: var(--color-surface-elevated);
+      transition: background var(--dur-fast), color var(--dur-fast);
+      cursor: pointer;
+    }
+
+    .part-seg:last-child { border-right: none; }
+
+    .part-seg:hover,
+    .part-seg.active {
+      background: var(--color-text-light);
+      color: var(--color-bg-dark);
+      font-weight: 700;
+    }
+
+    .partition-readout {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-5);
+      padding: var(--space-8);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+    }
+
+    .part-kv span {
+      display: block;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-2);
+    }
+
+    .part-kv strong {
+      color: var(--color-text-light);
+      font-size: var(--text-sm);
+    }
+
+    /* ==========================================================================
+       OPERATIONAL WEBSERIAL CONSOLE & DEPLOYMENT
+       ========================================================================== */
+    .deploy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: var(--space-13);
+      align-items: stretch;
+    }
+
+    .deploy-panel {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      padding: var(--space-11);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-9);
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: var(--space-5);
+      align-items: start;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      height: 28px;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-body h4 {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-bottom: var(--space-2);
+    }
+
+    .step-body p {
+      font-size: var(--text-sm);
+      color: var(--color-text-secondary);
+    }
+
+    .code-line {
+      margin-top: var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: var(--space-4) var(--space-5);
+      background: var(--color-bg-dark);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-soft);
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-2) var(--space-4);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      transition: all var(--dur-fast);
+    }
+
+    .copy-btn:hover {
+      border-color: var(--color-text-light);
+      color: var(--color-text-light);
+    }
+
+    /* Serial Terminal */
+    .console-panel {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-bg-dark);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .console-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-5);
+      padding: var(--space-5) var(--space-8);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .console-status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-4);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .console-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    .select-input {
+      background: var(--color-bg-dark);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      color: var(--color-text-light);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      padding: var(--space-3) var(--space-5);
+    }
+
+    .console-output {
+      flex: 1;
+      min-height: 360px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding: var(--space-8);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      line-height: 1.65;
+      color: var(--color-text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .console-line-dim { color: var(--color-text-secondary); }
+    .console-line-bright { color: var(--color-text-light); font-weight: 700; }
+
+    .console-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-5);
+      padding: var(--space-5) var(--space-8);
+      border-top: 1px solid var(--color-border-subtle);
+      background: var(--color-surface);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+    }
+
+    /* ==========================================================================
+       MODAL (Module Technical Inspector)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-11);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      padding: var(--space-12);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-8);
+      margin-bottom: var(--space-8);
+      padding-bottom: var(--space-8);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .modal-close {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3) var(--space-5);
+      color: var(--color-text-muted);
+    }
+
+    .modal-close:hover {
+      border-color: var(--color-text-light);
+      color: var(--color-text-light);
+    }
+
+    .modal-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-5);
+      margin: var(--space-8) 0;
+      padding: var(--space-8);
+      background: var(--color-bg-dark);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    .site-footer {
+      padding: var(--space-14) 0;
+      background: var(--color-bg-dark);
+    }
+
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: var(--space-11);
+      padding-bottom: var(--space-11);
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .disclaimer-box {
+      max-width: 640px;
+      padding: var(--space-8);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+
+    .disclaimer-box strong {
+      color: var(--color-text-light);
+      letter-spacing: 0.1em;
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-8);
+      padding-top: var(--space-10);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      letter-spacing: 0.08em;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: var(--space-11);
+    }
+
+    .footer-links a:hover {
+      color: var(--color-text-light);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .modules-grid { grid-template-columns: repeat(2, 1fr); }
+      .hw-grid, .deploy-grid { grid-template-columns: 1fr; }
+      .telemetry-strip { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .status-pill { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .nav-links.mobile-open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 68px;
+        left: 0;
+        right: 0;
+        background: var(--color-bg-dark);
+        border-bottom: 1px solid var(--color-border);
+        padding: var(--space-11);
+        gap: var(--space-8);
+      }
+      .modules-grid { grid-template-columns: 1fr; }
+      .telemetry-strip { grid-template-columns: repeat(2, 1fr); }
+      .partition-readout { grid-template-columns: repeat(2, 1fr); }
+      .modal-specs { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-    <div class="bg-grid"></div>
-    <div class="glow-orb cyan"></div>
-    <div class="glow-orb magenta"></div>
+  <!-- Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="ESP-Viper Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 4l7 16 7-16" />
+          </svg>
+        </span>
+        ESP-VIPER
+      </a>
 
-    <!-- Navigation -->
-    <nav>
-        <a href="#" class="logo">
-            <div class="logo-icon">⚡</div>
-            HACKTOOL
-        </a>
-        <ul class="nav-links">
-            <li><a href="#features">Features</a></li>
-            <li><a href="#hardware">Hardware</a></li>
-            <li><a href="#install">Install</a></li>
-            <li><a href="https://github.com" target="_blank">GitHub</a></li>
-            <li><a href="#install" class="nav-cta">Flash Now</a></li>
+      <nav aria-label="Primary">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#subsystems" class="nav-link">Subsystems</a></li>
+          <li><a href="#hardware" class="nav-link">Hardware</a></li>
+          <li><a href="#deploy" class="nav-link">Console &amp; Flash</a></li>
+          <li><a href="https://github.com/LEDGNDARYbrahmin/ESP-Viper" target="_blank" rel="noopener noreferrer" class="nav-link">GitHub</a></li>
         </ul>
-    </nav>
+      </nav>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-badge">
-            <span>v1.0.0</span>
-            <span>•</span>
-            <span>ESP32-S3 Powered</span>
+      <div class="nav-actions">
+        <div class="status-pill" aria-live="polite" id="headerStatus">
+          <span class="status-dot"></span>
+          <span>TARGET: ESP32-S3</span>
         </div>
-        <h1>WiFi Penetration<br>Testing Framework</h1>
-        <p>A powerful, open-source toolkit for security research and learning. Monitor, analyze, and test WiFi networks with ease.</p>
-        <div class="hero-buttons">
-            <a href="#install" class="btn btn-primary">
-                <span>⚡</span>
-                Flash Firmware
-            </a>
-            <a href="#features" class="btn btn-secondary">
-                <span>📖</span>
-                Learn More
-            </a>
+        <a href="#deploy" class="btn btn-sm">Launch Console</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section with Live Telemetry Canvas -->
+    <section class="hero" aria-label="ESP-Viper Overview">
+      <canvas id="telemetry-canvas" aria-hidden="true"></canvas>
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <div class="hero-hud-top">
+        <div class="container">
+          <div class="hud-bar">
+            <span id="hudReadout">RF SWEEP // 2.400 – 2.4835 GHZ // CH 01–13 // NOMINAL</span>
+            <div class="hud-controls" role="group" aria-label="Visualizer mode">
+              <button class="hud-chip" data-viz="spectrum" aria-pressed="true">SPECTRUM</button>
+              <button class="hud-chip" data-viz="topology" aria-pressed="false">TOPOLOGY</button>
+              <button class="hud-chip" id="vizToggleBtn" aria-pressed="false">PAUSE</button>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <div class="container">
+        <div class="hero-content">
+          <p class="hero-eyebrow">ESP-IDF v5.5+ // Dual-Core 240 MHz // Authorized Research Firmware</p>
+          <h1 class="hero-title">Precision Wireless<br>Telemetry &amp; Audit.</h1>
+          <p class="hero-subtitle">
+            Modular ESP32-S3 firmware with an embedded SPIFFS web dashboard, real-time 802.11 and BLE diagnostics, PCAP capture, and direct WebSerial control.
+          </p>
+          <div class="hero-actions">
+            <a href="#deploy" class="btn btn-solid">Open WebSerial Console</a>
+            <a href="#subsystems" class="btn">Explore Subsystems</a>
+            <a href="https://github.com/LEDGNDARYbrahmin/ESP-Viper" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Source Code</a>
+          </div>
+        </div>
+
+        <!-- Always-Visible Key Metrics -->
+        <div class="telemetry-strip" aria-label="System telemetry specifications">
+          <div class="metric-cell">
+            <span class="metric-label">Processor</span>
+            <span class="metric-value">240 MHz</span>
+            <span class="metric-sub">Xtensa LX7 Dual-Core</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Flash / PSRAM</span>
+            <span class="metric-value">16MB / 2MB</span>
+            <span class="metric-sub">QIO 80 MHz · Quad SPI</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Radio Stack</span>
+            <span class="metric-value">WiFi + BLE 5</span>
+            <span class="metric-sub">802.11 b/g/n · NimBLE</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Management AP</span>
+            <span class="metric-value">192.168.4.1</span>
+            <span class="metric-sub">SSID: Viper · Captive DNS</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Firmware Modules</span>
+            <span class="metric-value" id="metricModuleCount">12 ACTIVE</span>
+            <span class="metric-sub">FreeRTOS 1000 Hz Tick</span>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- Features Section -->
-    <section class="features" id="features">
-        <div class="section-header">
-            <h2>Powerful Security Tools</h2>
-            <p>Everything you need for WiFi security research in one compact device</p>
+    <!-- Subsystems / Module Explorer -->
+    <section class="section" id="subsystems" aria-labelledby="subsystems-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-tag">01 // Firmware Architecture</p>
+            <h2 class="section-title" id="subsystems-title">Modular Subsystems</h2>
+          </div>
+          <p class="section-desc">
+            Every module runs as an isolated ESP-IDF component controlled over the embedded HTTP API and SPIFFS dashboard. Select any module to inspect its architecture.
+          </p>
         </div>
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">📡</div>
-                <h3>WiFi Scanner</h3>
-                <p>Discover nearby wireless networks, analyze channels, signal strength, and security protocols in real-time.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">📡</div>
-                <h3>Beacon Spam</h3>
-                <p>Broadcast custom SSIDs for educational demonstrations. Includes fun preset networks and Rickroll mode.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🔓</div>
-                <h3>Deauth Attack</h3>
-                <p>Send deauthentication frames to disconnect devices from WiFi networks for testing purposes.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">📡</div>
-                <h3>WiFi Jammer</h3>
-                <p>Multi-channel deauthentication with automatic channel hopping to disrupt WiFi communications.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🔍</div>
-                <h3>Probe Monitor</h3>
-                <p>Capture and analyze probe requests from nearby devices to discover hidden network histories.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🎣</div>
-                <h3>Evil Portal</h3>
-                <p>Create captive portal pages to demonstrate phishing awareness and capture credentials for education.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🎯</div>
-                <h3>Auto-Pwn</h3>
-                <p>Automated attack chain combining deauth, karma cloning, and evil portal for comprehensive demos.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🔐</div>
-                <h3>DNS Spoofing</h3>
-                <p>Intercept and redirect DNS queries for captive portal demonstrations and network testing.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">📊</div>
-                <h3>Packet Monitor</h3>
-                <p>Capture and analyze wireless traffic in promiscuous mode with optional PCAP export.</p>
-            </div>
+
+        <div class="toolbar reveal">
+          <div class="filter-group" role="tablist" aria-label="Filter modules by category">
+            <button class="filter-tab" role="tab" aria-selected="true" data-filter="all">All</button>
+            <button class="filter-tab" role="tab" aria-selected="false" data-filter="recon">Monitoring</button>
+            <button class="filter-tab" role="tab" aria-selected="false" data-filter="ble">Bluetooth</button>
+            <button class="filter-tab" role="tab" aria-selected="false" data-filter="audit">Auditing</button>
+            <button class="filter-tab" role="tab" aria-selected="false" data-filter="system">System</button>
+          </div>
+          <div class="search-box">
+            <label for="moduleSearch" class="sr-only">Search firmware modules</label>
+            <input type="search" id="moduleSearch" class="search-input" placeholder="FILTER MODULES (E.G. PCAP, BLE, NVS)...">
+          </div>
         </div>
+
+        <div class="modules-grid reveal" id="modulesGrid" aria-live="polite"></div>
+      </div>
     </section>
 
-    <!-- Hardware Section -->
-    <section class="hardware" id="hardware">
-        <div class="hardware-container">
-            <div class="hardware-content">
-                <h2>Built for ESP32-S3</h2>
-                <p>Optimized for the powerful ESP32-S3 microcontroller with native USB support and dual-core processing.</p>
-                <div class="specs-list">
-                    <div class="spec-item">
-                        <div class="spec-icon">⚡</div>
-                        <div>
-                            <div class="spec-text">CPU</div>
-                            <div class="spec-value">ESP32-S3 Dual Core 240MHz</div>
-                        </div>
-                    </div>
-                    <div class="spec-item">
-                        <div class="spec-icon">📶</div>
-                        <div>
-                            <div class="spec-text">WiFi</div>
-                            <div class="spec-value">802.11 b/g/n + Bluetooth 5.0</div>
-                        </div>
-                    </div>
-                    <div class="spec-item">
-                        <div class="spec-icon">💾</div>
-                        <div>
-                            <div class="spec-text">Memory</div>
-                            <div class="spec-value">8MB Flash + 8MB PSRAM</div>
-                        </div>
-                    </div>
-                    <div class="spec-item">
-                        <div class="spec-icon">🔌</div>
-                        <div>
-                            <div class="spec-text">USB</div>
-                            <div class="spec-value">Native USB (no CP2102 needed)</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="hardware-visual">
-                <div class="board-preview">
-                    <div class="board-icon">📟</div>
-                    <div class="board-label">ESP32-S3</div>
-                </div>
-            </div>
+    <!-- Hardware & Partition Architecture -->
+    <section class="section" id="hardware" aria-labelledby="hardware-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-tag">02 // Target Platform</p>
+            <h2 class="section-title" id="hardware-title">ESP32-S3 Hardware Spec</h2>
+          </div>
+          <p class="section-desc">
+            Tuned via <code style="font-family:var(--font-mono);color:var(--color-text-light);">sdkconfig.defaults</code> and a custom 16 MB partition table for high-throughput packet buffering and OTA readiness.
+          </p>
         </div>
+
+        <div class="hw-grid reveal">
+          <div>
+            <table class="spec-table">
+              <tbody>
+                <tr>
+                  <th>Target MCU</th>
+                  <td>ESP32-S3 (Waveshare N16R2)</td>
+                </tr>
+                <tr>
+                  <th>Clock &amp; RTOS</th>
+                  <td>240 MHz Dual-Core · FreeRTOS 1000 Hz</td>
+                </tr>
+                <tr>
+                  <th>Flash Storage</th>
+                  <td>16 MB QIO @ 80 MHz</td>
+                </tr>
+                <tr>
+                  <th>External PSRAM</th>
+                  <td>2 MB Quad PSRAM @ 80 MHz (malloc enabled)</td>
+                </tr>
+                <tr>
+                  <th>WiFi Buffers</th>
+                  <td>16 Static RX / 32 Dynamic RX / 32 Dynamic TX</td>
+                </tr>
+                <tr>
+                  <th>Bluetooth Stack</th>
+                  <td>NimBLE (Central, Observer, Peripheral, Broadcaster)</td>
+                </tr>
+                <tr>
+                  <th>HTTP &amp; LWIP</th>
+                  <td>16 Max Sockets · 1024 B Header · 512 B URI</td>
+                </tr>
+                <tr>
+                  <th>Power Control</th>
+                  <td>GPIO0 BOOT Long-Press (&gt;2s) Deep Sleep / RTC ext0 Wake</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Interactive Partition Map -->
+            <div class="partition-block">
+              <p class="section-tag">Custom 16 MB Flash Partition Table (partitions.csv)</p>
+              <div class="partition-bar" role="group" aria-label="Flash partitions">
+                <button class="part-seg" style="width: 8%;" data-part="nvs">NVS</button>
+                <button class="part-seg" style="width: 6%;" data-part="phy">PHY</button>
+                <button class="part-seg active" style="width: 34%;" data-part="factory">FACTORY (4M)</button>
+                <button class="part-seg" style="width: 30%;" data-part="ota_0">OTA_0 (4M)</button>
+                <button class="part-seg" style="width: 22%;" data-part="storage">SPIFFS (3M)</button>
+              </div>
+              <div class="partition-readout" id="partitionReadout" aria-live="polite">
+                <div class="part-kv"><span>PARTITION</span><strong id="pName">factory</strong></div>
+                <div class="part-kv"><span>TYPE / SUBTYPE</span><strong id="pType">app / factory</strong></div>
+                <div class="part-kv"><span>OFFSET</span><strong id="pOffset">0x10000</strong></div>
+                <div class="part-kv"><span>SIZE</span><strong id="pSize">4 MB</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Architectural SVG Schematic -->
+          <div class="schematic-card">
+            <div class="schematic-header">
+              <span>SCHEMATIC // ESP32-S3-N16R2</span>
+              <span>NATIVE USB-JTAG</span>
+            </div>
+            <svg class="board-svg" viewBox="0 0 460 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ESP32-S3 system block diagram">
+              <!-- Outer PCB Frame -->
+              <rect x="20" y="20" width="420" height="320" rx="4" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+              <!-- Grid markers -->
+              <path d="M20 60 H440 M20 300 H440" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4" />
+              <!-- Antenna Trace -->
+              <rect x="44" y="34" width="110" height="20" rx="2" stroke="rgba(255,255,255,0.5)" stroke-width="1" />
+              <path d="M56 44 H70 V38 H84 V50 H98 V38 H112 V50 H126 V44 H142" stroke="#FFFFFF" stroke-width="1.2" />
+              <text x="166" y="48" fill="#808080" font-family="Roboto Mono, monospace" font-size="10">2.4 GHZ PCB ANTENNA</text>
+
+              <!-- Core SoC Package -->
+              <rect x="140" y="96" width="180" height="140" rx="2" fill="#0d0d10" stroke="#FFFFFF" stroke-width="1.5" />
+              <rect x="152" y="108" width="156" height="116" rx="2" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+              <text x="230" y="148" text-anchor="middle" fill="#FFFFFF" font-family="Barlow Condensed, sans-serif" font-size="22" font-weight="700" letter-spacing="2">ESP32-S3</text>
+              <text x="230" y="168" text-anchor="middle" fill="#808080" font-family="Roboto Mono, monospace" font-size="10">XTENSA LX7 · 240 MHZ</text>
+              <text x="230" y="186" text-anchor="middle" fill="#EDEDEE" font-family="Roboto Mono, monospace" font-size="10">16MB FLASH · 2MB PSRAM</text>
+              <text x="230" y="204" text-anchor="middle" fill="#808080" font-family="Roboto Mono, monospace" font-size="9">WIFI 802.11N + BLE 5.0</text>
+
+              <!-- Side Pin Headers -->
+              <g stroke="rgba(255,255,255,0.45)" stroke-width="1">
+                <line x1="110" y1="114" x2="140" y2="114" />
+                <line x1="110" y1="138" x2="140" y2="138" />
+                <line x1="110" y1="162" x2="140" y2="162" />
+                <line x1="110" y1="186" x2="140" y2="186" />
+                <line x1="110" y1="210" x2="140" y2="210" />
+                <line x1="320" y1="114" x2="350" y2="114" />
+                <line x1="320" y1="138" x2="350" y2="138" />
+                <line x1="320" y1="162" x2="350" y2="162" />
+                <line x1="320" y1="186" x2="350" y2="186" />
+                <line x1="320" y1="210" x2="350" y2="210" />
+              </g>
+
+              <!-- Left Labels -->
+              <text x="102" y="118" text-anchor="end" fill="#808080" font-family="Roboto Mono, monospace" font-size="9">GPIO0 / BOOT</text>
+              <text x="102" y="142" text-anchor="end" fill="#808080" font-family="Roboto Mono, monospace" font-size="9">SPIFFS BUS</text>
+              <text x="102" y="166" text-anchor="end" fill="#808080" font-family="Roboto Mono, monospace" font-size="9">NVS STORAGE</text>
+              <text x="102" y="190" text-anchor="end" fill="#808080" font-family="Roboto Mono, monospace" font-size="9">RTC EXT0</text>
+              <text x="102" y="214" text-anchor="end" fill="#808080" font-family="Roboto Mono, monospace" font-size="9">3V3 / GND</text>
+
+              <!-- Right Labels -->
+              <text x="358" y="118" fill="#808080" font-family="Roboto Mono, monospace" font-size="9">USB D+ / D-</text>
+              <text x="358" y="142" fill="#808080" font-family="Roboto Mono, monospace" font-size="9">JTAG DEBUG</text>
+              <text x="358" y="166" fill="#808080" font-family="Roboto Mono, monospace" font-size="9">UART0 TX/RX</text>
+              <text x="358" y="190" fill="#808080" font-family="Roboto Mono, monospace" font-size="9">NIMBLE HCI</text>
+              <text x="358" y="214" fill="#808080" font-family="Roboto Mono, monospace" font-size="9">HTTPD / DNS</text>
+
+              <!-- USB-C Port Bottom -->
+              <rect x="188" y="308" width="84" height="32" rx="2" fill="#111114" stroke="#FFFFFF" stroke-width="1" />
+              <text x="230" y="328" text-anchor="middle" fill="#FFFFFF" font-family="Roboto Mono, monospace" font-size="10">USB-C</text>
+              <line x1="230" y1="236" x2="230" y2="308" stroke="rgba(255,255,255,0.4)" stroke-dasharray="3 3" />
+
+              <!-- BOOT Button -->
+              <rect x="44" y="264" width="76" height="24" rx="2" stroke="rgba(255,255,255,0.4)" />
+              <text x="82" y="279" text-anchor="middle" fill="#EDEDEE" font-family="Roboto Mono, monospace" font-size="9">BOOT (&gt;2S)</text>
+              <text x="82" y="324" text-anchor="middle" fill="#808080" font-family="Roboto Mono, monospace" font-size="9">DEEP SLEEP</text>
+            </svg>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- Installation Section -->
-    <section class="installation" id="install">
-        <div class="section-header">
-            <h2>Flash Your Device</h2>
-            <p>Get started in minutes with our simple flashing process</p>
+    <!-- Operational WebSerial Console & Build Deployment -->
+    <section class="section" id="deploy" aria-labelledby="deploy-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-tag">03 // Operations &amp; Deployment</p>
+            <h2 class="section-title" id="deploy-title">Build, Flash &amp; Live Console</h2>
+          </div>
+          <p class="section-desc">
+            Build from source with ESP-IDF or attach directly to a USB-connected ESP32-S3 via the browser WebSerial API to inspect live boot telemetry.
+          </p>
         </div>
-        <div class="install-steps">
-            <div class="install-step">
-                <div class="step-number">1</div>
-                <div class="step-content">
-                    <h3>Connect Your ESP32-S3</h3>
-                    <p>Connect your ESP32-S3 board to your computer via USB. Make sure it's in bootloader mode (hold BOOT while pressing RST).</p>
-                </div>
-            </div>
-            <div class="install-step">
-                <div class="step-number">2</div>
-                <div class="step-content">
-                    <h3>Select Your Board</h3>
-                    <p>Choose your ESP32-S3 board from the dropdown. We'll auto-detect if we can.</p>
-                    <code>Detected: ESP32-S3 (USB)</code>
-                </div>
-            </div>
-            <div class="install-step">
-                <div class="step-number">3</div>
-                <div class="step-content">
-                    <h3>Flash Firmware</h3>
-                    <p>Click the flash button below. The firmware will be installed automatically.</p>
-                    <a href="#" class="btn btn-primary" style="display: inline-flex; margin-top: 1rem;">
-                        <span>⚡</span>
-                        Flash Firmware
-                    </a>
-                </div>
-            </div>
-            <div class="install-step">
-                <div class="step-number">4</div>
-                <div class="step-content">
-                    <h3>Connect to WiFi</h3>
-                    <p>After flashing, the board will boot as an access point. Connect to "HackTool-XXXX" and open 192.168.4.1</p>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Footer -->
-    <footer>
-        <div class="footer-content">
-            <div class="footer-logo">⚡ HACKTOOL</div>
-            <div class="footer-disclaimer">
-                ⚠️ <strong>EDUCATIONAL USE ONLY</strong><br>
-                This tool is intended for security research and learning on networks and devices you own or have explicit permission to test. Unauthorized access to computer systems is illegal.
+        <div class="deploy-grid reveal">
+          <!-- Left: Build & Access Sequence -->
+          <div class="deploy-panel">
+            <h3 class="panel-title">Deployment Sequence</h3>
+            <ol class="step-list">
+              <li class="step-item">
+                <span class="step-num">01</span>
+                <div class="step-body">
+                  <h4>Clone &amp; Target ESP32-S3</h4>
+                  <p>Requires ESP-IDF v5.5+ exported in your shell environment.</p>
+                  <div class="code-line">
+                    <code>git clone https://github.com/LEDGNDARYbrahmin/ESP-Viper.git &amp;&amp; cd ESP-Viper</code>
+                    <button class="copy-btn" data-copy="git clone https://github.com/LEDGNDARYbrahmin/ESP-Viper.git && cd ESP-Viper">Copy</button>
+                  </div>
+                </div>
+              </li>
+              <li class="step-item">
+                <span class="step-num">02</span>
+                <div class="step-body">
+                  <h4>Compile Firmware &amp; SPIFFS Image</h4>
+                  <p>Automatically bundles <code style="font-family:var(--font-mono);">main/web/</code> into the 3 MB SPIFFS partition.</p>
+                  <div class="code-line">
+                    <code>idf.py set-target esp32s3 &amp;&amp; idf.py build</code>
+                    <button class="copy-btn" data-copy="idf.py set-target esp32s3 && idf.py build">Copy</button>
+                  </div>
+                </div>
+              </li>
+              <li class="step-item">
+                <span class="step-num">03</span>
+                <div class="step-body">
+                  <h4>Flash Over Native USB</h4>
+                  <p>Hold BOOT while pressing RST if the board does not auto-reset.</p>
+                  <div class="code-line">
+                    <code>idf.py -p COM4 flash monitor</code>
+                    <button class="copy-btn" data-copy="idf.py -p COM4 flash monitor">Copy</button>
+                  </div>
+                </div>
+              </li>
+              <li class="step-item">
+                <span class="step-num">04</span>
+                <div class="step-body">
+                  <h4>Connect to Management SoftAP</h4>
+                  <p>SSID: <strong style="color:var(--color-text-light);">Viper</strong> · Password: <strong style="color:var(--color-text-light);">hack1234</strong> · Dashboard: <strong style="color:var(--color-text-light);">http://192.168.4.1</strong></p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Right: Live Operational WebSerial Terminal -->
+          <div class="console-panel" aria-label="WebSerial Device Console">
+            <div class="console-bar">
+              <div class="console-status" id="serialStatus" aria-live="polite">
+                <span class="status-dot" id="serialDot"></span>
+                <span id="serialStatusText">DISCONNECTED</span>
+              </div>
+              <div class="console-controls">
+                <label for="baudSelect" class="sr-only">Baud rate</label>
+                <select id="baudSelect" class="select-input">
+                  <option value="115200" selected>115200 BAUD</option>
+                  <option value="460800">460800 BAUD</option>
+                  <option value="921600">921600 BAUD</option>
+                </select>
+                <button class="btn btn-sm btn-solid" id="connectSerialBtn">Connect USB</button>
+                <button class="btn btn-sm btn-ghost" id="simulateBootBtn">Simulate Boot</button>
+                <button class="btn btn-sm btn-ghost" id="clearConsoleBtn">Clear</button>
+              </div>
             </div>
-            <div class="footer-links">
-                <a href="#">Documentation</a>
-                <a href="#">GitHub</a>
-                <a href="#">Discord</a>
-                <a href="#">Support</a>
+
+            <div class="console-output" id="consoleOutput" role="log" aria-live="polite" tabindex="0"></div>
+
+            <div class="console-footer">
+              <span id="webSerialSupport">Checking WebSerial API...</span>
+              <button class="copy-btn" id="exportLogBtn">Export Log</button>
             </div>
-            <div class="footer-copyright">
-                © 2026 HackTool. Open source under MIT License.
-            </div>
+          </div>
         </div>
-    </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Module Technical Inspector Modal -->
+  <div class="modal-backdrop" id="moduleModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="section-tag" id="modalCode">MOD // 00</p>
+          <h3 class="section-title" style="font-size:30px;" id="modalTitle">Module Name</h3>
+        </div>
+        <button class="modal-close" id="modalCloseBtn" aria-label="Close inspector">ESC / CLOSE</button>
+      </div>
+      <p style="color:var(--color-text-muted);font-size:var(--text-lg);line-height:1.6;" id="modalDesc"></p>
+      <div class="modal-specs" id="modalSpecs"></div>
+      <div style="display:flex;justify-content:flex-end;gap:var(--space-5);">
+        <a href="https://github.com/LEDGNDARYbrahmin/ESP-Viper/tree/main/main" target="_blank" rel="noopener noreferrer" class="btn btn-sm">View Source in Repo</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom:var(--space-5);">ESP-VIPER</div>
+          <p style="font-family:var(--font-mono);font-size:var(--text-xs);color:var(--color-text-secondary);max-width:340px;">
+            Open-source ESP32-S3 wireless diagnostics and authorized security research framework built on ESP-IDF.
+          </p>
+        </div>
+        <div class="disclaimer-box">
+          <strong>AUTHORIZED RESEARCH ONLY</strong> — ESP-Viper is developed strictly for educational use, hardware diagnostics, and authorized security assessments on networks and devices you own or have explicit written permission to test.
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 ESP-VIPER PROJECT</span>
+        <div class="footer-links">
+          <a href="#subsystems">Subsystems</a>
+          <a href="#hardware">Hardware</a>
+          <a href="#deploy">Console</a>
+          <a href="https://github.com/LEDGNDARYbrahmin/ESP-Viper" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ========================================================================
+       1. DATA: FIRMWARE MODULES & PARTITIONS (Grounded in repository codebase)
+       ======================================================================== */
+    const MODULES = [
+      {
+        code: 'MOD-01',
+        name: 'WiFi Scanner',
+        category: 'recon',
+        file: 'main/wifi_scanner.c',
+        stack: 'esp_wifi',
+        trigger: 'Web UI / REST API',
+        summary: 'Scans 2.4 GHz 802.11 b/g/n access points, reporting SSID, BSSID, channel occupancy, RSSI, and encryption type.'
+      },
+      {
+        code: 'MOD-02',
+        name: 'BLE Scanner',
+        category: 'ble',
+        file: 'main/ble_scanner.c',
+        stack: 'NimBLE Observer',
+        trigger: 'Auto-Init + Web UI',
+        summary: 'Passive Bluetooth Low Energy scanner leveraging the ESP-IDF NimBLE stack to enumerate nearby peripherals and beacons.'
+      },
+      {
+        code: 'MOD-03',
+        name: 'Packet Monitor & PCAP',
+        category: 'recon',
+        file: 'main/packet_monitor.c',
+        stack: 'sniffer_mux + pcap_writer',
+        trigger: 'Web UI / Export',
+        summary: 'Promiscuous-mode traffic telemetry with real-time frame counters and standards-compliant PCAP file serialization.'
+      },
+      {
+        code: 'MOD-04',
+        name: 'Probe Monitor',
+        category: 'recon',
+        file: 'main/probe_monitor.c',
+        stack: 'sniffer_mux',
+        trigger: 'Web UI Stream',
+        summary: 'Captures 802.11 probe request frames to analyze client discovery behavior across channels.'
+      },
+      {
+        code: 'MOD-05',
+        name: 'IDS Monitor',
+        category: 'recon',
+        file: 'main/ids_monitor.c',
+        stack: 'Promiscuous Hook',
+        trigger: 'Always-On Banner',
+        summary: 'Wireless Intrusion Detection System that flags anomalous management frame bursts directly in the dashboard alert bar.'
+      },
+      {
+        code: 'MOD-06',
+        name: 'Rogue AP Detector',
+        category: 'recon',
+        file: 'main/rogue_ap.c',
+        stack: 'esp_wifi',
+        trigger: 'Web UI Scan',
+        summary: 'Detects duplicate SSIDs, unexpected BSSIDs, and channel anomalies within monitored wireless environments.'
+      },
+      {
+        code: 'MOD-07',
+        name: 'BLE Broadcaster',
+        category: 'ble',
+        file: 'main/ble_spam.c',
+        stack: 'NimBLE Broadcaster',
+        trigger: 'Web UI Control',
+        summary: 'Configurable BLE advertising frame generator for testing Bluetooth client discovery and notification resilience.'
+      },
+      {
+        code: 'MOD-08',
+        name: 'Captive DNS & Portals',
+        category: 'audit',
+        file: 'main/captive_dns.c',
+        stack: 'LWIP UDP:53 + dns_spoof',
+        trigger: 'Auto-Start on AP',
+        summary: 'Captive portal DNS responder and rule-based DNS resolver serving embedded SPIFFS templates for awareness labs.'
+      },
+      {
+        code: 'MOD-09',
+        name: 'RSN / PMKID Capture',
+        category: 'audit',
+        file: 'main/pmkid_capture.c',
+        stack: 'sniffer_mux',
+        trigger: 'Web UI Capture',
+        summary: 'Captures RSN PMKID frames for authorized WPA2 passphrase strength verification in lab environments.'
+      },
+      {
+        code: 'MOD-10',
+        name: 'Frame & Beacon Lab',
+        category: 'audit',
+        file: 'main/beacon_spam.c',
+        stack: 'raw_tx_patch',
+        trigger: 'Web UI Control',
+        summary: 'Raw 802.11 management frame transmission utilities for authorized wireless robustness and stress testing.'
+      },
+      {
+        code: 'MOD-11',
+        name: 'Settings & NVS Store',
+        category: 'system',
+        file: 'main/settings_mgr.c',
+        stack: 'nvs_flash',
+        trigger: 'Boot + Web Settings',
+        summary: 'Persists SoftAP SSID, password, WiFi channel, MAC randomization, and portal template configuration in NVS.'
+      },
+      {
+        code: 'MOD-12',
+        name: 'Power Manager',
+        category: 'system',
+        file: 'main/power_mgr.c',
+        stack: 'GPIO0 + RTC ext0',
+        trigger: 'BOOT Button / API',
+        summary: 'Hardware power control supporting >2s BOOT long-press deep sleep shutdown and single-press RTC wakeup.'
+      }
+    ];
+
+    const PARTITIONS = {
+      nvs:     { name: 'nvs',     type: 'data / nvs',    offset: '0x9000',  size: '24 KB (0x6000)' },
+      phy:     { name: 'phy_init',type: 'data / phy',    offset: '0xf000',  size: '4 KB (0x1000)' },
+      factory: { name: 'factory', type: 'app / factory', offset: '0x10000', size: '4 MB' },
+      ota_0:   { name: 'ota_0',   type: 'app / ota_0',   offset: 'auto',    size: '4 MB' },
+      storage: { name: 'storage', type: 'data / spiffs', offset: 'auto',    size: '3 MB (main/web)' }
+    };
+
+    /* ========================================================================
+       2. LIVE RF SPECTRUM & TOPOLOGY CANVAS (SpaceX Telemetry Aesthetic)
+       ======================================================================== */
+    const canvas = document.getElementById('telemetry-canvas');
+    const ctx = canvas.getContext('2d');
+    const hudReadout = document.getElementById('hudReadout');
+    let vizMode = 'spectrum';
+    let vizPaused = false;
+    let time = 0;
+
+    const nodes = Array.from({ length: 26 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random() * 0.65 + 0.12,
+      vx: (Math.random() - 0.5) * 0.00035,
+      vy: (Math.random() - 0.5) * 0.00025,
+      r: Math.random() * 1.8 + 1.2,
+      ch: (i % 13) + 1
+    }));
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawSpectrum(w, h) {
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle coordinate grid
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      const cols = 13;
+      for (let i = 1; i < cols; i++) {
+        const x = (w / cols) * i;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 120; y < h; y += 90) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // Multi-layer RF harmonic waveforms
+      const baseline = h * 0.48;
+      const waves = [
+        { amp: 58, freq: 0.009, speed: 0.018, alpha: 0.72, width: 1.4 },
+        { amp: 34, freq: 0.017, speed: -0.013, alpha: 0.32, width: 1.0 },
+        { amp: 22, freq: 0.028, speed: 0.026, alpha: 0.16, width: 1.0 }
+      ];
+
+      waves.forEach((wave, idx) => {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${wave.alpha})`;
+        ctx.lineWidth = wave.width;
+        for (let x = 0; x <= w; x += 6) {
+          const env = Math.sin((x / w) * Math.PI);
+          const carrier =
+            Math.sin(x * wave.freq + time * wave.speed) * wave.amp +
+            Math.cos(x * wave.freq * 2.1 - time * wave.speed * 1.4) * (wave.amp * 0.35);
+          const spike =
+            idx === 0
+              ? Math.exp(-Math.pow(((x / w) - ((time * 0.004) % 1)), 2) / 0.0018) * -68
+              : 0;
+          const y = baseline + (carrier + spike) * env;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+
+      // Vertical sweep cursor
+      const sweepX = ((time * 0.004) % 1) * w;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(sweepX, 70);
+      ctx.lineTo(sweepX, h * 0.75);
+      ctx.stroke();
+
+      const ch = Math.min(13, Math.max(1, Math.ceil(((sweepX / w) * 13))));
+      if (time % 12 === 0) {
+        hudReadout.textContent = `RF SWEEP // 2.${407 + ch * 5} GHZ // CH ${String(ch).padStart(2, '0')}/13 // NOMINAL`;
+      }
+    }
+
+    function drawTopology(w, h) {
+      ctx.clearRect(0, 0, w, h);
+
+      // Update and draw links
+      nodes.forEach((n) => {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0.04 || n.x > 0.96) n.vx *= -1;
+        if (n.y < 0.12 || n.y > 0.76) n.vy *= -1;
+      });
+
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = (nodes[i].x - nodes[j].x) * w;
+          const dy = (nodes[i].y - nodes[j].y) * h;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 170) {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - dist / 170) * 0.24})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x * w, nodes[i].y * h);
+            ctx.lineTo(nodes[j].x * w, nodes[j].y * h);
+            ctx.stroke();
+          }
+        }
+      }
+
+      nodes.forEach((n) => {
+        const px = n.x * w;
+        const py = n.y * h;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(px, py, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (time % 20 === 0) {
+        hudReadout.textContent = `NODE TOPOLOGY // ${nodes.length} SIMULATED ENDPOINTS // 802.11 + NIMBLE`;
+      }
+    }
+
+    function animate() {
+      if (!vizPaused) {
+        time += 1;
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (vizMode === 'spectrum') drawSpectrum(w, h);
+        else drawTopology(w, h);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    animate();
+
+    document.querySelectorAll('[data-viz]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        vizMode = btn.dataset.viz;
+        document.querySelectorAll('[data-viz]').forEach((b) =>
+          b.setAttribute('aria-pressed', String(b === btn))
+        );
+      });
+    });
+
+    const vizToggleBtn = document.getElementById('vizToggleBtn');
+    vizToggleBtn.addEventListener('click', () => {
+      vizPaused = !vizPaused;
+      vizToggleBtn.textContent = vizPaused ? 'RESUME' : 'PAUSE';
+      vizToggleBtn.setAttribute('aria-pressed', String(vizPaused));
+    });
+
+    /* ========================================================================
+       3. MODULE EXPLORER & INSPECTOR MODAL
+       ======================================================================== */
+    const modulesGrid = document.getElementById('modulesGrid');
+    const moduleSearch = document.getElementById('moduleSearch');
+    const modal = document.getElementById('moduleModal');
+    let activeCategory = 'all';
+
+    function renderModules() {
+      const q = moduleSearch.value.trim().toLowerCase();
+      const filtered = MODULES.filter((m) => {
+        const catMatch = activeCategory === 'all' || m.category === activeCategory;
+        const qMatch =
+          !q ||
+          m.name.toLowerCase().includes(q) ||
+          m.summary.toLowerCase().includes(q) ||
+          m.file.toLowerCase().includes(q) ||
+          m.stack.toLowerCase().includes(q);
+        return catMatch && qMatch;
+      });
+
+      if (filtered.length === 0) {
+        modulesGrid.innerHTML = `<div class="empty-state">NO MODULES MATCHING "${q.toUpperCase()}"</div>`;
+        return;
+      }
+
+      modulesGrid.innerHTML = filtered
+        .map(
+          (m) => `
+          <article class="module-card">
+            <div class="module-top">
+              <span class="module-code">${m.code}</span>
+              <span class="module-cat">${m.category}</span>
+            </div>
+            <h3 class="module-name">${m.name}</h3>
+            <p class="module-desc">${m.summary}</p>
+            <div class="module-meta">
+              <span>${m.file}</span>
+              <button class="module-detail-btn" data-inspect="${m.code}">Inspect →</button>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      modulesGrid.querySelectorAll('[data-inspect]').forEach((btn) => {
+        btn.addEventListener('click', () => openModal(btn.dataset.inspect));
+      });
+    }
+
+    function openModal(code) {
+      const m = MODULES.find((item) => item.code === code);
+      if (!m) return;
+      document.getElementById('modalCode').textContent = `${m.code} // ${m.category.toUpperCase()}`;
+      document.getElementById('modalTitle').textContent = m.name;
+      document.getElementById('modalDesc').textContent = m.summary;
+      document.getElementById('modalSpecs').innerHTML = `
+        <div><span style="color:var(--color-text-secondary);display:block;">SOURCE FILE</span><strong>${m.file}</strong></div>
+        <div><span style="color:var(--color-text-secondary);display:block;">IDF SUBSYSTEM</span><strong>${m.stack}</strong></div>
+        <div><span style="color:var(--color-text-secondary);display:block;">CONTROL INTERFACE</span><strong>${m.trigger}</strong></div>
+        <div><span style="color:var(--color-text-secondary);display:block;">TARGET MCU</span><strong>ESP32-S3 (240 MHz)</strong></div>
+      `;
+      modal.classList.add('open');
+      document.getElementById('modalCloseBtn').focus();
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+    }
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+
+    document.querySelectorAll('.filter-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeCategory = tab.dataset.filter;
+        document.querySelectorAll('.filter-tab').forEach((t) =>
+          t.setAttribute('aria-selected', String(t === tab))
+        );
+        renderModules();
+      });
+    });
+
+    moduleSearch.addEventListener('input', renderModules);
+    renderModules();
+
+    /* ========================================================================
+       4. INTERACTIVE PARTITION MAP
+       ======================================================================== */
+    document.querySelectorAll('.part-seg').forEach((seg) => {
+      seg.addEventListener('click', () => {
+        const p = PARTITIONS[seg.dataset.part];
+        if (!p) return;
+        document.querySelectorAll('.part-seg').forEach((s) => s.classList.remove('active'));
+        seg.classList.add('active');
+        document.getElementById('pName').textContent = p.name;
+        document.getElementById('pType').textContent = p.type;
+        document.getElementById('pOffset').textContent = p.offset;
+        document.getElementById('pSize').textContent = p.size;
+      });
+    });
+
+    /* ========================================================================
+       5. OPERATIONAL WEBSERIAL CONSOLE & BOOT SIMULATOR
+       ======================================================================== */
+    const consoleOutput = document.getElementById('consoleOutput');
+    const connectSerialBtn = document.getElementById('connectSerialBtn');
+    const simulateBootBtn = document.getElementById('simulateBootBtn');
+    const clearConsoleBtn = document.getElementById('clearConsoleBtn');
+    const exportLogBtn = document.getElementById('exportLogBtn');
+    const serialStatusText = document.getElementById('serialStatusText');
+    const baudSelect = document.getElementById('baudSelect');
+    const webSerialSupport = document.getElementById('webSerialSupport');
+
+    let port = null;
+    let reader = null;
+    let keepReading = false;
+    const rawLogs = [];
+
+    function appendLog(text, cls = '') {
+      const ts = new Date().toTimeString().split(' ')[0];
+      const line = `[${ts}] ${text}`;
+      rawLogs.push(line);
+      const span = document.createElement('div');
+      if (cls) span.className = cls;
+      span.textContent = line;
+      consoleOutput.appendChild(span);
+      consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    }
+
+    if ('serial' in navigator) {
+      webSerialSupport.textContent = 'WebSerial API: READY (Chrome / Edge USB supported)';
+    } else {
+      webSerialSupport.textContent = 'WebSerial API: UNAVAILABLE IN THIS BROWSER (Use Simulate Boot or Chrome/Edge)';
+      connectSerialBtn.disabled = true;
+    }
+
+    appendLog('ESP-VIPER WEB CONSOLE INITIALIZED.', 'console-line-bright');
+    appendLog('Connect an ESP32-S3 via USB or click "Simulate Boot" to preview firmware telemetry.', 'console-line-dim');
+
+    async function disconnectSerial() {
+      keepReading = false;
+      try {
+        if (reader) {
+          await reader.cancel();
+          reader.releaseLock();
+          reader = null;
+        }
+        if (port) {
+          await port.close();
+          port = null;
+        }
+      } catch (_) {}
+      serialStatusText.textContent = 'DISCONNECTED';
+      connectSerialBtn.textContent = 'Connect USB';
+      appendLog('USB Serial session closed.', 'console-line-dim');
+    }
+
+    connectSerialBtn.addEventListener('click', async () => {
+      if (port) {
+        await disconnectSerial();
+        return;
+      }
+      try {
+        port = await navigator.serial.requestPort({
+          filters: [
+            { usbVendorId: 0x303a }, // Espressif Native USB
+            { usbVendorId: 0x10c4 }, // Silicon Labs CP2102
+            { usbVendorId: 0x1a86 }, // CH340
+            { usbVendorId: 0x0403 }  // FTDI
+          ]
+        });
+        const baudRate = Number(baudSelect.value) || 115200;
+        await port.open({ baudRate });
+        serialStatusText.textContent = `CONNECTED (${baudRate} BAUD)`;
+        connectSerialBtn.textContent = 'Disconnect';
+        appendLog(`Connected to ESP32-S3 serial port @ ${baudRate} baud.`, 'console-line-bright');
+
+        const decoder = new TextDecoderStream();
+        port.readable.pipeTo(decoder.writable);
+        reader = decoder.readable.getReader();
+        keepReading = true;
+
+        while (keepReading) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            value.split(/\r?\n/).filter(Boolean).forEach((l) => appendLog(l));
+          }
+        }
+      } catch (err) {
+        appendLog(`Serial error: ${err.message}`, 'console-line-dim');
+        await disconnectSerial();
+      }
+    });
+
+    simulateBootBtn.addEventListener('click', async () => {
+      simulateBootBtn.disabled = true;
+      const bootLines = [
+        ['I (142) main: ╔══════════════════════════════════════╗', 'console-line-bright'],
+        ['I (143) main: ║        VIPER · ESP32-S3              ║', 'console-line-bright'],
+        ['I (144) main: ║     >> For Authorized Use Only <<    ║', 'console-line-bright'],
+        ['I (145) main: ╚══════════════════════════════════════╝', 'console-line-bright'],
+        ['I (168) settings: Settings loaded from NVS (SSID: Viper, CH: 1)', ''],
+        ['I (184) ids_monitor: Wireless IDS monitor initialized', ''],
+        ['I (201) dns_spoof: DNS rule engine initialized', ''],
+        ['I (312) wifi_manager: SoftAP started — 192.168.4.1/24', ''],
+        ['I (420) ble_scanner: NimBLE stack ready (Central/Observer/Broadcaster)', ''],
+        ['I (518) web_server: Mounted SPIFFS (3 MB) & HTTP server on port 80', ''],
+        ['I (540) captive_dns: Captive DNS responder active on UDP:53', ''],
+        ['I (562) power_mgr: GPIO0 BOOT deep-sleep ISR armed (>2s hold)', ''],
+        ['I (580) main: System ready! Open http://192.168.4.1', 'console-line-bright']
+      ];
+      for (const [line, cls] of bootLines) {
+        appendLog(line, cls);
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      simulateBootBtn.disabled = false;
+    });
+
+    clearConsoleBtn.addEventListener('click', () => {
+      consoleOutput.innerHTML = '';
+      rawLogs.length = 0;
+    });
+
+    exportLogBtn.addEventListener('click', () => {
+      const blob = new Blob([rawLogs.join('\n')], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `esp-viper-console-${Date.now()}.log`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    /* ========================================================================
+       6. COPY COMMANDS, HEADER SCROLL, MOBILE NAV & REVEAL OBSERVER
+       ======================================================================== */
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => (btn.textContent = orig), 1400);
+        } catch (_) {}
+      });
+    });
+
+    const siteHeader = document.getElementById('siteHeader');
+    window.addEventListener('scroll', () => {
+      siteHeader.classList.toggle('scrolled', window.scrollY > 24);
+    });
+
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const navLinks = document.getElementById('navLinks');
+    mobileMenuBtn.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('mobile-open');
+      mobileMenuBtn.setAttribute('aria-expanded', String(open));
+    });
+    navLinks.querySelectorAll('a').forEach((a) =>
+      a.addEventListener('click', () => {
+        navLinks.classList.remove('mobile-open');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      })
+    );
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  </script>
 </body>
 </html>
