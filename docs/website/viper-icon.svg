@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="16" fill="#000000"/>
+  <!-- Symmetrical minimalist striking viper head -->
+  <!-- Upper crown & flared brow ridges -->
+  <path d="M64 22 C49 22 39 27 31 20 C24 14 17 22 15 31 C21 28 26 30 29 36 C36 42 44 45 48 45 L33 45 C25 45 21 38 22 33 C14 39 12 52 14 63 L49 97 L57 109 L61 109 L56 94 L32 61 L42 61 L50 77 L52 60 C56 62 60 63 64 63 C68 63 72 62 76 60 L78 77 L86 61 L96 61 L72 94 L67 109 L71 109 L79 97 L114 63 C116 52 114 39 106 33 C107 38 103 45 95 45 L80 45 C84 45 92 42 99 36 C102 30 107 28 113 31 C111 22 104 14 97 20 C89 27 79 22 64 22 Z" fill="#FFFFFF"/>
+  <!-- Outer lower-jaw accent blades -->
+  <path d="M16 69 L53 107 L49 108 L15 73 Z" fill="#FFFFFF" opacity="0.85"/>
+  <path d="M112 69 L75 107 L79 108 L113 73 Z" fill="#FFFFFF" opacity="0.85"/>
+  <!-- Nostril cutouts -->
+  <path d="M55 54 C57 54 61 56 61 58 C58 59 54 57 55 54 Z" fill="#000000"/>
+  <path d="M73 54 C71 54 67 56 67 58 C70 59 74 57 73 54 Z" fill="#000000"/>
+</svg>
